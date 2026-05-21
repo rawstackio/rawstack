@@ -30,7 +30,7 @@
   },
   "scripts": {
     "build": "nest build",
-    "dev": "npx prisma migrate dev && nest start --watch -d --inspect",
+    "dev": "npx prisma migrate dev && npx prisma generate && nest start --watch -d --inspect",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
@@ -46,6 +46,9 @@
     "test:integration": "jest test/integration --config jest-integration.config.js",
     "rawstack": "ts-node -r tsconfig-paths/register src/cli.ts"
   },
+  "resolutions": {
+    "@hono/node-server": "1.19.14"
+  },
   "dependencies": {
     "@aws-sdk/client-eventbridge": "^3.971.0",
     "@nestjs/common": "^11.1.12",
@@ -55,8 +58,8 @@
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.1.12",
-    "@prisma/adapter-pg": "^7.2.0",
-    "@prisma/client": "7.2.0",
+    "@prisma/adapter-pg": "7.8.0",
+    "@prisma/client": "7.8.0",
     "argon2": "^0.44.0",
     "commander": "^14.0.3",
     "cookie-parser": "^1.4.7",
@@ -67,7 +70,7 @@
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.17.1",
-    "prisma": "7.2.0",
+    "prisma": "7.8.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.3.5"

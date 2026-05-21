@@ -35,24 +35,44 @@ async function getCurrentUserWithToken(accessToken: string): Promise<User> {
 
 // ─── Actions ────────────────────────────────────────────────────────────────
 
-export async function login(email: string, password: string): Promise<User> {
+export type LoginResult =
+  | { ok: true; user: User }
+  | { ok: false; error: { statusCode: number; type: string; message: string } };
+
+export async function login(email: string, password: string): Promise<LoginResult> {
   const normalizedEmail = email.toLowerCase();
-  const { data } = await DefaultApi.auth.createToken({ email: normalizedEmail, password });
-  const tokens = data.item as { accessToken: string; refreshToken: string; expiresAt: string };
+  try {
+    const { data } = await DefaultApi.auth.createToken({ email: normalizedEmail, password });
+    const tokens = data.item as { accessToken: string; refreshToken: string; expiresAt: string };
 
-  await saveSession(tokens.accessToken, tokens.refreshToken, tokens.expiresAt, normalizedEmail);
+    await saveSession(tokens.accessToken, tokens.refreshToken, tokens.expiresAt, normalizedEmail);
 
-  return getCurrentUserWithToken(tokens.accessToken);
+    const user = await getCurrentUserWithToken(tokens.accessToken);
+    return { ok: true, user };
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return { ok: false, error: { statusCode: err.statusCode, type: err.type, message: err.message } };
+    }
+    return { ok: false, error: { statusCode: 500, type: 'UNKNOWN_ERROR', message: 'Something went wrong' } };
+  }
 }
 
-export async function autoLogin(email: string, token: string): Promise<User> {
+export async function autoLogin(email: string, token: string): Promise<LoginResult> {
   const normalizedEmail = email.toLowerCase();
-  const { data } = await DefaultApi.auth.createToken({ email: normalizedEmail, refreshToken: token });
-  const tokens = data.item as { accessToken: string; refreshToken: string; expiresAt: string };
+  try {
+    const { data } = await DefaultApi.auth.createToken({ email: normalizedEmail, refreshToken: token });
+    const tokens = data.item as { accessToken: string; refreshToken: string; expiresAt: string };
 
-  await saveSession(tokens.accessToken, tokens.refreshToken, tokens.expiresAt, normalizedEmail);
+    await saveSession(tokens.accessToken, tokens.refreshToken, tokens.expiresAt, normalizedEmail);
 
-  return getCurrentUserWithToken(tokens.accessToken);
+    const user = await getCurrentUserWithToken(tokens.accessToken);
+    return { ok: true, user };
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return { ok: false, error: { statusCode: err.statusCode, type: err.type, message: err.message } };
+    }
+    return { ok: false, error: { statusCode: 500, type: 'UNKNOWN_ERROR', message: 'Something went wrong' } };
+  }
 }
 
 export async function logout(): Promise<void> {

@@ -1,3 +1,4 @@
+import { ZodError } from 'zod';
 import {
   ArgumentsHost,
   Catch,
@@ -7,6 +8,7 @@ import {
   Logger,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ZodSerializationException } from 'nestjs-zod';
 import { BaseExceptionFilter } from '@nestjs/core';
 import { Response } from 'express';
 import AbstractApplicationException from '~/common/application/exception/abstract-application.exception';
@@ -15,8 +17,7 @@ import { ForbiddenException as DomainForbiddenException } from '~/common/domain/
 import { UnauthorizedException as DomainUnauthorizedException } from '~/common/domain/exception/unauthorized.exception';
 import { ConflictException } from '~/common/domain/exception/conflict.exception';
 import { ValidationException } from '~/common/domain/exception/validation.exception';
-import { ZodSerializationException } from 'nestjs-zod';
-import { ZodError } from 'zod';
+import { UnprocessableEntityException } from '~/common/domain/exception/unprocessable-entity.exception';
 
 @Catch()
 export class GlobalHttpExceptionFilter extends BaseExceptionFilter {
@@ -58,7 +59,7 @@ export class GlobalHttpExceptionFilter extends BaseExceptionFilter {
         message: exception.message,
         error: 'Conflict',
       });
-    } else if (exception instanceof ValidationException) {
+    } else if (exception instanceof ValidationException || exception instanceof UnprocessableEntityException) {
       res.status(HttpStatus.UNPROCESSABLE_ENTITY).json({
         statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
         message: exception.message,

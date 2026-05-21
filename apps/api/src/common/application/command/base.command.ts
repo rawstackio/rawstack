@@ -1,8 +1,5 @@
-export abstract class BaseCommand {
-  public requestId?: string;
+import { ICommand } from '@nestjs/cqrs';
 
-  setRequestId(requestId: string): this {
-    this.requestId = requestId;
-    return this;
-  }
+export abstract class BaseCommand implements ICommand {
+  public requestId?: string;
 }

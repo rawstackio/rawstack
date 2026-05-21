@@ -1,7 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { ICommand, ofType, Saga } from '@nestjs/cqrs';
 import { Observable, EMPTY } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { Injectable, Logger } from '@nestjs/common';
+import { ICommand, ofType, Saga } from '@nestjs/cqrs';
 import { DomainEventInterface } from '~/common/domain/model/event/domain-event.interface';
 import { UserEmailWasVerified } from '~/user/domain/model/user/event/user-email-was-verified';
 import { UpdateTokenActionStatusCommand } from '~/auth/application/command/token/update-token-action-status.command';
@@ -16,7 +16,8 @@ export class ActionRequestSaga {
     return events$.pipe(
       ofType(UserEmailWasVerified),
       mapWithRequestId((event) => {
-        // @ts-expect-error - Using event.requestId as the command ID temporarily until proper ID mapping is implemented
+        if (!event.requestId) throw new Error('Not implemented yet: ActionRequestSaga.updateTokenActionStatus');
+
         return new UpdateTokenActionStatusCommand(event.requestId, 'COMPLETED');
       }),
       catchError((error) => {

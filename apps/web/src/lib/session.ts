@@ -15,7 +15,9 @@ const secret =
   process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32
     ? process.env.SESSION_SECRET
     : process.env.NODE_ENV === 'production'
-      ? (() => { throw new Error('SESSION_SECRET must be at least 32 characters in production'); })()
+      ? (() => {
+          throw new Error('SESSION_SECRET must be at least 32 characters in production');
+        })()
       : 'dev-only-insecure-secret-do-not-use!!';
 
 export const sessionOptions: SessionOptions = {
@@ -25,7 +27,7 @@ export const sessionOptions: SessionOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 7, // 7 days — matches REFRESH_TOKEN_TTL
+    maxAge: process.env.SESSION_TTL ? parseInt(process.env.SESSION_TTL, 10) : 60 * 60 * 24, // fallsback to 24 hours
     path: '/',
   },
 };

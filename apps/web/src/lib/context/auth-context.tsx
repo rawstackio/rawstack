@@ -2,7 +2,6 @@
 
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import UserModel from '../model/user-model';
-import { type User } from '@rawstack/api-client';
 import { ApiError, AuthenticationError } from '../api/exception/errors';
 import { login, autoLogin, logout as logoutAction, getMe } from '@/actions/auth';
 
@@ -36,18 +35,19 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
   const closeAuthModal = () => setAuthModalIsOpen(false);
 
   const handleLogin = async (credentials: UserCredentials) => {
-    try {
-      const u: User =
-        'refreshToken' in credentials
-          ? await autoLogin(credentials.email, credentials.refreshToken)
-          : await login(credentials.email, credentials.password);
-      setUser(UserModel.createFromApiUser(u));
-    } catch (err) {
-      if (err instanceof ApiError && err.statusCode === 401) {
-        throw new AuthenticationError(err.message, 'INVALID_CREDENTIALS');
+    const result =
+      'refreshToken' in credentials
+        ? await autoLogin(credentials.email, credentials.refreshToken)
+        : await login(credentials.email, credentials.password);
+
+    if (!result.ok) {
+      if (result.error.statusCode === 401) {
+        throw new AuthenticationError(result.error.message, 'INVALID_CREDENTIALS');
       }
-      throw err;
+      throw new ApiError(result.error.statusCode, result.error.type, result.error.message);
     }
+
+    setUser(UserModel.createFromApiUser(result.user));
   };
 
   const handleLogout = async () => {

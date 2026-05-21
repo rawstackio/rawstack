@@ -1,21 +1,15 @@
 import { UserRoles } from '~/common/domain/enum/user-roles';
-import { DomainEventInterface } from '~/common/domain/model/event/domain-event.interface';
+import { DomainEvent } from '~/common/domain/model/event/domain-event';
 import { DtoInterface } from '~/common/application/query/dto/dto.interface';
 
-export class UserRolesWereUpdated implements DomainEventInterface {
-  public readonly eventName: string = 'user.user.rolesWereUpdated';
-  public readonly data: Record<string, any>;
+export class UserRolesWereUpdated extends DomainEvent {
+  readonly eventName = 'user.user.rolesWereUpdated';
 
-  constructor(
-    public readonly entityId: string,
-    public readonly occurredAt: Date,
-    public readonly snapshot: DtoInterface,
-    public readonly roles: UserRoles[] = [],
-  ) {
-    this.data = {
-      id: this.entityId,
-      roles: this.roles,
-      updatedAt: this.occurredAt,
-    };
+  constructor(entityId: string, occurredAt: Date, snapshot: DtoInterface, roles: UserRoles[] = []) {
+    super(entityId, occurredAt, snapshot, {
+      id: entityId,
+      roles,
+      updatedAt: occurredAt,
+    });
   }
 }

@@ -19,9 +19,9 @@ import { GlobalHttpExceptionFilter } from '~/common/infrastructure/exception/glo
       cache: true,
     }),
     CqrsModule.forRoot(),
-    UserModule,
     AuthModule,
     CommonModule,
+    UserModule,
   ],
   providers: [
     {
@@ -45,11 +45,12 @@ export class AppModule implements NestModule {
 
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply((req: Request, res: Response, next: NextFunction) => {
+      .apply((req: Request & { requestId?: string }, res: Response, next: NextFunction) => {
         const store = {
           requestId: randomUUID(),
           actor: null,
         };
+        req.requestId = store.requestId;
         this.als.run(store, () => {
           next();
         });

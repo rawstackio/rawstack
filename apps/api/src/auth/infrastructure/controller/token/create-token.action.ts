@@ -1,7 +1,7 @@
 import { Body, Controller, Post, Headers, Res } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Response } from 'express';
-import { Cookie } from '~/common/infrastructure/decorator/cookie.decorator';
+import { Cookie } from '../../../../common/infrastructure/security/decorator/cookie.decorator';
 import { randomUUID } from 'crypto';
 import { CreateTokenRequest } from '~/auth/infrastructure/controller/token/request/create-token.request';
 import { CreateTokenCommand } from '~/auth/application/command/token/create-token.command';

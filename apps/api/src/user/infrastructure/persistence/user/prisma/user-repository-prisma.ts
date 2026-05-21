@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
 import * as dayjs from 'dayjs';
+import { Injectable } from '@nestjs/common';
 import { Prisma, Roles, User } from '@generated/prisma';
 import { PrismaClientKnownRequestError } from '@prisma/client-runtime-utils';
 import { UserRepositoryInterface } from '~/user/domain/model/user/user-repository.interface';
@@ -10,6 +10,7 @@ import { ConflictException } from '~/common/domain/exception/conflict.exception'
 import { UserRoles } from '~/common/domain/enum/user-roles';
 import { Id } from '~/common/domain/model/value-object/id';
 import { Email } from '~/common/domain/model/value-object/email';
+import { UnprocessableEntityException } from '~/common/domain/exception/unprocessable-entity.exception';
 
 @Injectable()
 export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRepositoryInterface {
@@ -37,7 +38,7 @@ export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRe
         // create
         else {
           if (!user.password) {
-            throw new Error('User password is required for creation'); // @todo: INfrastructureException ??
+            throw new UnprocessableEntityException('User password is required for creation');
           }
 
           const data: Prisma.UserCreateInput = {

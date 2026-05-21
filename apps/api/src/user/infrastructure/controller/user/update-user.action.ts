@@ -5,7 +5,7 @@ import { GetUserQuery } from '~/user/application/query/user/get-user.query';
 import { JwtGuard } from '~/common/infrastructure/security/guard/auth.guard';
 import { UpdateUserRequest } from './request/update-user.request';
 import { UpdateUserCommand } from '~/user/application/command/user/update-user.command';
-import { UserUserGuard } from '~/common/infrastructure/security/guard/user.user.guard';
+import { UserUserGuard } from '../../security/guard/user.user.guard';
 
 @Controller('user/users')
 export class UpdateUserAction {

@@ -1,27 +1,24 @@
-import { DomainEventInterface } from '~/common/domain/model/event/domain-event.interface';
-import { DtoInterface } from '~/common/application/query/dto/dto.interface';
+import { DomainEvent } from '~/common/domain/model/event/domain-event';
 import {
   ActionDataSerialized,
   ActionType,
   ActionStatus,
 } from '~/auth/domain/model/action-request/action-request.model';
 
-export class ActionRequestWasCreated implements DomainEventInterface {
-  eventName = 'auth.actionRequest.wasCreated';
-  snapshot: DtoInterface | null = null;
-  data: Record<string, any>;
+export class ActionRequestWasCreated extends DomainEvent {
+  readonly eventName = 'auth.actionRequest.wasCreated';
 
   constructor(
-    public readonly entityId: string,
-    public occurredAt: Date,
+    entityId: string,
+    occurredAt: Date,
     action: ActionType,
     status: ActionStatus,
     data: ActionDataSerialized,
   ) {
-    this.data = {
+    super(entityId, occurredAt, null, {
       action,
       status,
       data,
-    };
+    });
   }
 }
