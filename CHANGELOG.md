@@ -6,6 +6,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v0.1.0-beta.5] - 2026-05-21
+### 🚀 Overview
+This release focuses on **domain separation**, **CQRS infrastructure improvements**, and a **Prisma upgrade**, with refactoring across the authentication and user modules to improve maintainability, clarity, and robustness.
+
+### ✨ Added
+- **`@RequestId` decorator** (`apps/api`)
+  - New decorator for injecting the request ID directly into controller actions, replacing the previous `RequestIdProvider` service
+- **`BaseCommand` class** (`apps/api`)
+  - New base class implementing `ICommand`, extended by all auth module command classes to standardise structure and enable request ID propagation
+- **`DomainEvent` base class** (`apps/api`)
+  - Shared base class now extended by all authentication domain events (`TokenWasCreated`, `TokenWasUsed`, `ActionRequestWasCreated`, `ActionRequestStatusWasUpdated`), standardising event structure
+
+### ♻️ Refactored
+- **Database table naming** (`apps/api`) ⭐
+  - Renamed `user` → `user_users` and `token` → `auth_tokens` to reflect domain boundaries more clearly
+  - Added a new Prisma migration to drop old tables and create the renamed ones
+- **Domain events** (`apps/api`)
+  - All auth-related domain events refactored to extend the new `DomainEvent` base class
+- **Command classes** (`apps/api`)
+  - Auth module commands updated to extend `BaseCommand`
+- **Request ID handling** (`apps/api`)
+  - `AppModule` middleware updated to attach a generated `requestId` directly to the request object
+  - Controller actions updated to use the new `@RequestId` decorator instead of `RequestIdProvider`
+- **`ActionRequestSaga`** (`apps/api`)
+  - Explicit error thrown when `requestId` is missing, improving robustness and clarity
+
+### 🐛 Fixed
+- **Cookie decorator import paths** (`apps/api`)
+  - Updated to reflect the decorator's new location
+
+### ⬆️ Updated
+- **Prisma dependencies** (`apps/api`)
+  - `@prisma/client`, `@prisma/adapter-pg`, and `prisma` upgraded from `7.2.0` → `7.8.0`
+  - Added `npx prisma generate` step to the `dev` script
+  - Pinned `@hono/node-server` to `1.19.14` via `resolutions` to resolve a dependency conflict
+
+### 📝 Docs
+- **`DtoInterface`** (`apps/api`)
+  - Added detailed documentation clarifying its role in CQRS, caching, and snapshotting
+
+### 🧱 Scope
+Included in this release:
+- `apps/api` — RawStack API Core (domain separation, CQRS refactoring, Prisma upgrade)
+
+### ⚙️ Notes
+The table renames (`user_users`, `auth_tokens`) are a **breaking schema change**. Ensure the new migration is applied before deploying this release. No changes to the public API surface.
+
 ## [v0.1.0-beta.4] - 2026-05-07
 ### 🚀 Overview
 This release focuses on **hardening authentication security** across the API and Admin Dashboard by migrating refresh token handling to **HttpOnly cookies**, eliminating client-side token storage.
