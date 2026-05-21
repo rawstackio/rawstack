@@ -37,4 +37,8 @@ export class Id {
   static create() {
     return new Id(randomUUID());
   }
+
+  static fromString(value: string) {
+    return new Id(value);
+  }
 }

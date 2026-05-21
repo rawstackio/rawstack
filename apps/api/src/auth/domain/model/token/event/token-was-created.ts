@@ -1,30 +1,27 @@
 import { Dayjs } from 'dayjs';
 import { TokenModelType } from '../token.model';
-import { DomainEventInterface } from '~/common/domain/model/event/domain-event.interface';
-import { DtoInterface } from '~/common/application/query/dto/dto.interface';
+import { DomainEvent } from '~/common/domain/model/event/domain-event';
 
-export class TokenWasCreated implements DomainEventInterface {
-  eventName = 'auth.token.wasCreated';
-  snapshot: DtoInterface | null = null;
-  data: Record<string, any>;
+export class TokenWasCreated extends DomainEvent {
+  readonly eventName = 'auth.token.wasCreated';
 
   constructor(
-    public readonly entityId: string,
-    public occurredAt: Date,
+    entityId: string,
+    occurredAt: Date,
     userId: string,
     expiresAt: Dayjs,
     type: TokenModelType,
     email?: string,
     token?: string,
   ) {
-    this.data = {
-      id: this.entityId,
+    super(entityId, occurredAt, null, {
+      id: entityId,
       userId: userId,
       createdAt: occurredAt,
       expiresAt: expiresAt.toDate(),
       type,
       email,
       token,
-    };
+    });
   }
 }

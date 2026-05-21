@@ -11,7 +11,7 @@ export class Encoder {
 
   async encode(ttlSeconds: number, payload: any): Promise<{ token: string; expiresAt: Date }> {
     const accessTokenExpiresAt = dayjs().add(ttlSeconds, 'seconds');
-    const accessToken = await this.jwt.signAsync(payload, { expiresIn: ttlSeconds * 1, secret: this.jwtSecret });
+    const accessToken = await this.jwt.signAsync(payload, { expiresIn: ttlSeconds, secret: this.jwtSecret });
 
     return { token: accessToken, expiresAt: accessTokenExpiresAt.toDate() };
   }

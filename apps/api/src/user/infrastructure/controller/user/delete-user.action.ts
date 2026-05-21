@@ -2,7 +2,7 @@ import { Controller, Delete, HttpCode, Param, UseGuards } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { JwtGuard } from '~/common/infrastructure/security/guard/auth.guard';
 import { DeleteUserCommand } from '~/user/application/command/user/delete-user.command';
-import { UserUserGuard } from '~/common/infrastructure/security/guard/user.user.guard';
+import { UserUserGuard } from '../../security/guard/user.user.guard';
 
 @Controller('user/users')
 export class DeleteUserAction {

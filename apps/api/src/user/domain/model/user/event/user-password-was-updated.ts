@@ -1,18 +1,13 @@
-import { DomainEventInterface } from '~/common/domain/model/event/domain-event.interface';
+import { DomainEvent } from '~/common/domain/model/event/domain-event';
 import { DtoInterface } from '~/common/application/query/dto/dto.interface';
 
-export class UserPasswordWasUpdated implements DomainEventInterface {
-  public readonly eventName: string = 'user.user.passwordWasUpdated';
-  public readonly data: Record<string, any>;
+export class UserPasswordWasUpdated extends DomainEvent {
+  readonly eventName = 'user.user.passwordWasUpdated';
 
-  constructor(
-    public readonly entityId: string,
-    public readonly occurredAt: Date,
-    public readonly snapshot: DtoInterface,
-  ) {
-    this.data = {
-      id: this.entityId,
-      updatedAt: this.occurredAt,
-    };
+  constructor(entityId: string, occurredAt: Date, snapshot: DtoInterface) {
+    super(entityId, occurredAt, snapshot, {
+      id: entityId,
+      updatedAt: occurredAt,
+    });
   }
 }

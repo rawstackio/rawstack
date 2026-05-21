@@ -1,20 +1,14 @@
-import { DomainEventInterface } from '~/common/domain/model/event/domain-event.interface';
+import { DomainEvent } from '~/common/domain/model/event/domain-event';
 import { DtoInterface } from '~/common/application/query/dto/dto.interface';
 
-export class UserEmailWasVerified implements DomainEventInterface {
-  public readonly eventName: string = 'user.user.emailWasVerified';
-  public readonly data: Record<string, any>;
+export class UserEmailWasVerified extends DomainEvent {
+  readonly eventName = 'user.user.emailWasVerified';
 
-  constructor(
-    public readonly entityId: string,
-    public readonly occurredAt: Date,
-    public readonly snapshot: DtoInterface,
-    public readonly email: string,
-  ) {
-    this.data = {
-      id: this.entityId,
-      email: this.email,
-      updatedAt: this.occurredAt,
-    };
+  constructor(entityId: string, occurredAt: Date, snapshot: DtoInterface, email: string) {
+    super(entityId, occurredAt, snapshot, {
+      id: entityId,
+      email,
+      updatedAt: occurredAt,
+    });
   }
 }

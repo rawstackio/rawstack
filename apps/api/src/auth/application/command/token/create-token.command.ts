@@ -1,6 +1,7 @@
 import { CreateTokenRequest } from '~/auth/infrastructure/controller/token/request/create-token.request';
+import { BaseCommand } from '~/common/application/command/base.command';
 
-export class CreateTokenCommand {
+export class CreateTokenCommand extends BaseCommand {
   constructor(
     public readonly id: string,
     public readonly email: string,
@@ -8,7 +9,9 @@ export class CreateTokenCommand {
     public readonly refreshToken?: string,
     public readonly role?: string,
     public readonly invalidateTokens?: boolean,
-  ) {}
+  ) {
+    super();
+  }
 
   static fromRequest(id: string, request: CreateTokenRequest, refreshToken?: string): CreateTokenCommand {
     return new CreateTokenCommand(

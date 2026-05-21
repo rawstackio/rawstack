@@ -1,5 +1,5 @@
 import { ExecutionContext } from '@nestjs/common';
-import { UserUserGuard } from '~/common/infrastructure/security/guard/user.user.guard';
+import { UserUserGuard } from '~/user/infrastructure/security/guard/user.user.guard';
 
 const mockExecutionContext = (user: any, params: any = {}) =>
   ({
