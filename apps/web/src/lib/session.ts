@@ -7,27 +7,26 @@ export interface SessionData {
   userEmail?: string;
 }
 
-// In production SESSION_SECRET must be set to a string of at least 32 characters.
-// Generate one with: openssl rand -base64 32
-// The fallback below is intentionally weak and only used in non-production environments
-// (local dev, test runners) where the session cookie does not need to be production-grade.
-const secret =
-  process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32
-    ? process.env.SESSION_SECRET
-    : process.env.NODE_ENV === 'production'
-      ? (() => {
-          throw new Error('SESSION_SECRET must be at least 32 characters in production');
-        })()
-      : 'dev-only-insecure-secret-do-not-use!!';
+// Read the runtime secret when opening a session. Next.js also loads this
+// module at build time when collecting route information.
+export function getSessionOptions(): SessionOptions {
+  const production = process.env.NODE_ENV === 'production';
+  const secret = process.env.SESSION_SECRET;
+  const hasValidSecret = secret !== undefined && secret.length >= 32;
 
-export const sessionOptions: SessionOptions = {
-  password: secret,
-  cookieName: 'rs_session',
-  cookieOptions: {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: process.env.SESSION_TTL ? parseInt(process.env.SESSION_TTL, 10) : 60 * 60 * 24, // fallsback to 24 hours
-    path: '/',
-  },
-};
+  if (production && !hasValidSecret) {
+    throw new Error('SESSION_SECRET must be at least 32 characters in production');
+  }
+
+  return {
+    password: hasValidSecret ? secret : 'dev-only-insecure-secret-do-not-use!!',
+    cookieName: 'rs_session',
+    cookieOptions: {
+      httpOnly: true,
+      secure: production,
+      sameSite: 'lax',
+      maxAge: process.env.SESSION_TTL ? parseInt(process.env.SESSION_TTL, 10) : 60 * 60 * 24,
+      path: '/',
+    },
+  };
+}

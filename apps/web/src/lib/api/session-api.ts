@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { getIronSession, type IronSession } from 'iron-session';
-import { type SessionData, sessionOptions } from '../session';
+import { getSessionOptions, type SessionData } from '../session';
 import { Api, type refreshData } from './api';
 
 export interface SessionApiContext {
@@ -30,7 +30,7 @@ export async function createSessionApi(options: CreateSessionApiOptions = {}): P
   const { writeSession = false } = options;
 
   const cookieStore = await cookies();
-  const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
+  const session = await getIronSession<SessionData>(cookieStore, getSessionOptions());
 
   if (!session.accessToken || !session.refreshToken || !session.userEmail) {
     return null;

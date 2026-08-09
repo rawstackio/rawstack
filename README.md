@@ -70,7 +70,7 @@ Commands handle all write operations (create, update, delete). Queries handle re
 
 ### Shared API Client
 
-All frontends (web, admin, mobile) consume the same `@rawstack/api-client` package. This client is auto-generated from the Core API's OpenAPI spec, ensuring the frontend and backend are always in sync:
+All frontends (web, admin, mobile) install and compile `@rawstack/api-client` from `packages/api-client` when you run `npm install` in the app directory. After changing the Core API's OpenAPI spec, regenerate the client and refresh the installed copies with:
 
 ```bash
 ./scripts/generate-api-client.sh
@@ -82,9 +82,11 @@ All frontends (web, admin, mobile) consume the same `@rawstack/api-client` packa
 
 ### Prerequisites
 
-- Node.js ≥ 22
+- Node.js 24 (default)
 - Docker (for local PostgreSQL and Redis)
 - Git
+
+With `nvm`, run `nvm install` from the repository root to install and select Node.js 24. Run `nvm use` when returning to the project in a new shell.
 
 ### Scaffold a New Project
 
@@ -94,7 +96,7 @@ The fastest way to get started is with the CLI installer:
 npx create-rawstack-app@latest my-app
 ```
 
-This clones the template, replaces project tokens, optionally installs dependencies, and initialises a fresh git repo.
+This clones the template, replaces project tokens, and initialises a fresh Git repo by default.
 
 ### Manual Setup
 

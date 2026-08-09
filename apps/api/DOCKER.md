@@ -13,8 +13,8 @@ The API is containerized using a multi-stage Docker build that:
 ## Files
 
 ### Dockerfile
-- **Multi-stage build** for optimal image size
-- **Build stage**: Installs all dependencies and builds the application
+- **Multi-stage build** based on Node 24 Alpine
+- **Build stage**: Installs dependencies, generates the Prisma client, and builds the application
 - **Production stage**: Only includes production dependencies and built artifacts
 - **Port**: Exposes port 3001 (matches the NestJS app configuration)
 - **Health check**: Includes curl for container health checks
@@ -187,7 +187,7 @@ aws ecs update-service --cluster <cluster-name> --service <service-name> --force
 2. **Use specific tags** in production (avoid `latest` in prod)
 3. **Monitor image size** - current size should be ~200-300MB
 4. **Scan images** for vulnerabilities using ECR image scanning
-5. **Keep base images updated** - regularly update `node:20-alpine`
+5. **Keep base images updated** - regularly pull the latest `node:24-alpine` base image
 
 ## Security Considerations
 

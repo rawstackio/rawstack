@@ -53,11 +53,11 @@ echo -e "Tag: ${GREEN}$TAG${NC}"
 echo -e "Registry: ${GREEN}$ECR_REGISTRY${NC}"
 echo ""
 
-# Change to web app directory
-cd "$PROJECT_ROOT/apps/web"
+# Use the repository as the Docker build context for the shared API client.
+cd "$PROJECT_ROOT"
 
 # Check if Dockerfile exists
-if [ ! -f "Dockerfile" ]; then
+if [ ! -f "apps/web/Dockerfile" ]; then
   echo -e "${RED}✗ Error: Dockerfile not found in apps/web${NC}"
   exit 1
 fi
@@ -85,7 +85,7 @@ fi
 # Build Docker image
 echo -e "${YELLOW}Building Docker image...${NC}"
 docker build \
-  -t "$IMAGE_NAME:$TAG" .
+  -f apps/web/Dockerfile -t "$IMAGE_NAME:$TAG" .
 
 if [ $? -ne 0 ]; then
   echo -e "${RED}✗ Error: Docker build failed${NC}"

@@ -3,24 +3,24 @@ FROM --platform=linux/amd64 node:24-alpine AS base
 # Install dependencies only when needed
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
-WORKDIR /app
+WORKDIR /repo/apps/web
 
 # Copy package files
-COPY package*.json ./
-COPY yarn.lock* ./
+COPY apps/web/package*.json apps/web/.npmrc apps/web/yarn.lock* ./
 
 # Copy local packages (required for workspace dependencies like @rawstack/api-client)
-COPY packages/ ./packages/
+COPY packages/api-client/ /repo/packages/api-client/
 
 # Install dependencies
 RUN if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-    else npm ci; fi
+    elif [ -f package-lock.json ]; then npm ci; \
+    else npm install; fi
 
 # Rebuild the source code only when needed
 FROM base AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+WORKDIR /repo/apps/web
+COPY --from=deps /repo/apps/web/node_modules ./node_modules
+COPY apps/web/ .
 
 # Next.js collects anonymous telemetry data about general usage.
 # Uncomment the following line to disable telemetry during the build.
@@ -44,9 +44,9 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 # Copy necessary files
-COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder /repo/apps/web/public ./public
+COPY --from=builder --chown=nextjs:nodejs /repo/apps/web/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /repo/apps/web/.next/static ./.next/static
 
 USER nextjs
 

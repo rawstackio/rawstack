@@ -27,19 +27,17 @@ cp "$SCRIPT_DIR/tsconfig.json" "$OUTPUT_DIR"
 
 # Install dependencies and build the package
 cd "$OUTPUT_DIR"
-yarn install
-yarn build
+npm install
 
 echo "API client generated and built successfully at $OUTPUT_DIR"
 
-# Copy the built client to all app packages directories
-echo "Copying API client to app packages..."
-rm -rf "$ROOT_DIR/apps/admin/packages/api-client"
-rm -rf "$ROOT_DIR/apps/app/packages/api-client"
-rm -rf "$ROOT_DIR/apps/web/packages/api-client"
-
-cp -r "$OUTPUT_DIR" "$ROOT_DIR/apps/admin/packages/api-client"
-cp -r "$OUTPUT_DIR" "$ROOT_DIR/apps/app/packages/api-client"
-cp -r "$OUTPUT_DIR" "$ROOT_DIR/apps/web/packages/api-client"
-
-echo "API client copied to apps/admin/packages, apps/app/packages, and apps/web/packages"
+# npm installs a copy of the client in each frontend. Refresh existing copies
+# so spec changes are available without reinstalling frontend dependencies.
+for app in admin app web; do
+  installed_client="$ROOT_DIR/apps/$app/node_modules/@rawstack/api-client"
+  if [ -d "$installed_client/src" ] && [ ! -L "$installed_client" ]; then
+    cp "$OUTPUT_DIR"/src/*.ts "$installed_client/src/"
+    mkdir -p "$installed_client/build"
+    cp "$OUTPUT_DIR"/build/* "$installed_client/build/"
+  fi
+done
