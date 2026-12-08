@@ -2,12 +2,13 @@
   "compilerOptions": {
     "declaration": true,
     "target": "es6",
-    "module": "esnext",
+    "module": "node16",
+    "esModuleInterop": true,
     "noImplicitAny": true,
     "outDir": "build",
     "rootDir": "src",
     "lib": ["es6", "dom"],
-    "moduleResolution": "bundler"
+    "moduleResolution": "node16"
   },
   "include": ["src/*.ts"],
   "exclude": ["build", "node_modules"]

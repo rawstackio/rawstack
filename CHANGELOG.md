@@ -6,6 +6,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v0.1.0-beta.6] - 2026-12-08
+### 🚀 Overview
+This release introduces **AI-assisted development skills** and fixes the **fresh-checkout setup** for the web, admin, and mobile apps. The web app builds with the default Next.js command and can produce a standalone Docker image from a clean checkout.
+
+### ✨ Added
+- **AI-assisted development skills** (`.claude/skills`) ⭐
+  - Added `api-developer`, `web-developer`, `admin-developer`, and `app-developer` guides covering each app's architecture, conventions, and development workflow
+  - Added the `openapi-spec` guide for editing the API contract and regenerating the typed client
+
+### ♻️ Refactored
+- **OpenAPI client regeneration** (`apps/api`, `packages/api-client`)
+  - `./scripts/generate-api-client.sh` rebuilds the shared client and refreshes the copies already installed by the frontends
+- **Admin development workflow** (`apps/admin`)
+  - `npm run dev:full` starts Vite with a fresh dependency cache after client changes
+
+### 🐛 Fixed
+- **Shared API client installation** (`apps/web`, `apps/admin`, `apps/app`) ⭐
+  - `npm install` in each app now installs and compiles the client from `packages/api-client` in the repository
+- **Default production build** (`apps/web`)
+  - Removed the Webpack configuration that conflicted with the default Turbopack build
+  - Moved `SESSION_SECRET` validation to when the server opens a session, so production builds can run without a configured secret
+  - Updated router and authentication test fixtures to match the current interfaces
+- **Standalone Docker build** (`apps/web`, `scripts`)
+  - Builds the web image from the repository root so Docker can include the shared client
+  - Updated the ECR push script to use the new build context
+
+### ⬆️ Updated
+- **Node.js 24 by default**
+  - Added a root `.nvmrc` and aligned the API Docker image and ECS deployment-trigger Lambdas with the web and notification runtimes
+  - Updated the API Docker build to install dependencies and generate Prisma from a fresh checkout
+
+### 📝 Docs
+- Updated the repository setup instructions for Node.js 24, the shared client, local web development, and standalone Docker builds
+
+### 🧱 Scope
+- `.claude/skills` — AI development and OpenAPI guides
+- `apps/web`, `apps/admin`, and `apps/app` — Frontend setup and builds
+- `apps/api`, `packages/api-client`, and `scripts` — Client generation and web deployment tooling
+
+### ⚙️ Notes
+After upgrading, rerun `npm install` in each frontend you use. To build the standalone web image manually, run `docker build -f apps/web/Dockerfile -t rawstack-web .` from the repository root. Set `SESSION_SECRET` to at least 32 characters in the production web runtime.
+
 ## [v0.1.0-beta.5] - 2026-05-21
 ### 🚀 Overview
 This release focuses on **domain separation**, **CQRS infrastructure improvements**, and a **Prisma upgrade**, with refactoring across the authentication and user modules to improve maintainability, clarity, and robustness.

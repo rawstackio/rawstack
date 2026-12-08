@@ -512,7 +512,7 @@ export class WebStack extends cdk.Stack {
 
     // Create Lambda function for deployment
     const deploymentLambda = new NodejsFunction(this, 'WebDeploymentLambda', {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       entry: path.join(__dirname, '../lambda/web-stack/deployment-trigger.ts'),
       handler: 'handler',
       role: lambdaRole,

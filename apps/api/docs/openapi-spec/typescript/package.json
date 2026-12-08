@@ -11,15 +11,15 @@
   ],
   "license": "Unlicense",
   "main": "./build/index.js",
-  "typings": "./build/index.d.ts",
+  "types": "./build/index.d.ts",
+  "files": ["src/*.ts", "tsconfig.json"],
   "scripts": {
-    "build": "tsc --skipLibCheck"
+    "build": "tsc --skipLibCheck --declaration false && tsc --skipLibCheck --emitDeclarationOnly --module esnext --moduleResolution bundler",
+    "postinstall": "npm run build"
   },
   "dependencies": {
     "axios": "^1.16.0",
-    "async-mutex": "^0.5.0"
-  },
-  "devDependencies": {
-    "typescript": "*"
+    "async-mutex": "^0.5.0",
+    "typescript": "^5.9.3"
   }
 }

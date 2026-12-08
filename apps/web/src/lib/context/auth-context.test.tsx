@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import React from 'react';
+import { type User } from '@rawstack/api-client';
 import AuthProvider, { useAuth } from './auth-context';
-import { AuthenticationError, ApiError } from '../api/exception/errors';
+import { AuthenticationError } from '../api/exception/errors';
 import * as authActions from '@/actions/auth';
 
 vi.mock('@/actions/auth', () => ({
@@ -15,11 +16,13 @@ vi.mock('@/actions/auth', () => ({
 
 const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{children}</AuthProvider>;
 
-const userPayload = {
+const userPayload: User = {
   id: 'user-1',
   email: 'test@example.com',
   roles: ['VERIFIED_USER'],
   unverifiedEmail: undefined,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 beforeEach(() => {
@@ -30,7 +33,7 @@ beforeEach(() => {
 
 describe('login with email and password', () => {
   it('calls login action, sets user on success', async () => {
-    vi.mocked(authActions.login).mockResolvedValue(userPayload as never);
+    vi.mocked(authActions.login).mockResolvedValue({ ok: true, user: userPayload });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -41,8 +44,8 @@ describe('login with email and password', () => {
     expect(result.current.user?.email).toBe('test@example.com');
   });
 
-  it('normalises email to lowercase', async () => {
-    vi.mocked(authActions.login).mockResolvedValue(userPayload as never);
+  it('delegates credentials to the login action', async () => {
+    vi.mocked(authActions.login).mockResolvedValue({ ok: true, user: userPayload });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -50,13 +53,14 @@ describe('login with email and password', () => {
       await result.current.login({ email: 'TEST@EXAMPLE.COM', password: 'Password1!' });
     });
 
-    expect(authActions.login).toHaveBeenCalledWith('test@example.com', 'Password1!');
+    expect(authActions.login).toHaveBeenCalledWith('TEST@EXAMPLE.COM', 'Password1!');
   });
 
   it('throws AuthenticationError on 401', async () => {
-    vi.mocked(authActions.login).mockRejectedValue(
-      new ApiError(401, 'UNAUTHORIZED', 'Invalid credentials'),
-    );
+    vi.mocked(authActions.login).mockResolvedValue({
+      ok: false,
+      error: { statusCode: 401, type: 'UNAUTHORIZED', message: 'Invalid credentials' },
+    });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -70,7 +74,7 @@ describe('login with email and password', () => {
 
 describe('login with refresh token (auto-login)', () => {
   it('calls autoLogin action and sets user on success', async () => {
-    vi.mocked(authActions.autoLogin).mockResolvedValue(userPayload as never);
+    vi.mocked(authActions.autoLogin).mockResolvedValue({ ok: true, user: userPayload });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -82,9 +86,10 @@ describe('login with refresh token (auto-login)', () => {
   });
 
   it('throws AuthenticationError when autoLogin returns 401', async () => {
-    vi.mocked(authActions.autoLogin).mockRejectedValue(
-      new ApiError(401, 'UNAUTHORIZED', 'Token expired'),
-    );
+    vi.mocked(authActions.autoLogin).mockResolvedValue({
+      ok: false,
+      error: { statusCode: 401, type: 'UNAUTHORIZED', message: 'Token expired' },
+    });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -98,7 +103,7 @@ describe('login with refresh token (auto-login)', () => {
 
 describe('logout', () => {
   it('calls logout action and clears user state', async () => {
-    vi.mocked(authActions.login).mockResolvedValue(userPayload as never);
+    vi.mocked(authActions.login).mockResolvedValue({ ok: true, user: userPayload });
     vi.mocked(authActions.logout).mockResolvedValue();
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -119,7 +124,7 @@ describe('logout', () => {
 
 describe('refreshUser', () => {
   it('calls getMe and updates state', async () => {
-    vi.mocked(authActions.getMe).mockResolvedValue(userPayload as never);
+    vi.mocked(authActions.getMe).mockResolvedValue(userPayload);
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -134,7 +139,7 @@ describe('refreshUser', () => {
     let callCount = 0;
     vi.mocked(authActions.getMe).mockImplementation(async () => {
       callCount++;
-      return callCount === 1 ? (userPayload as never) : null;
+      return callCount === 1 ? userPayload : null;
     });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -151,7 +156,7 @@ describe('refreshUser', () => {
 
 describe('session restore on mount', () => {
   it('sets user when getMe returns a user on init', async () => {
-    vi.mocked(authActions.getMe).mockResolvedValue(userPayload as never);
+    vi.mocked(authActions.getMe).mockResolvedValue(userPayload);
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 

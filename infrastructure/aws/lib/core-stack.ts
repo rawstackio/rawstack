@@ -661,7 +661,7 @@ export class CoreStack extends cdk.Stack {
 
     // Create Lambda function for deployment
     const deploymentLambda = new NodejsFunction(this, 'CoreApiDeploymentLambda', {
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       entry: path.join(__dirname, '../lambda/core-stack/deployment-trigger.ts'),
       handler: 'handler',
       role: lambdaRole,

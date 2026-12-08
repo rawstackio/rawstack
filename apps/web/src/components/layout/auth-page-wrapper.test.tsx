@@ -20,6 +20,7 @@ describe('AuthPageWrapper', () => {
       back: vi.fn(),
       forward: vi.fn(),
       refresh: vi.fn(),
+      bfcacheId: 'test',
     } as ReturnType<typeof useRouter>)
   })
 

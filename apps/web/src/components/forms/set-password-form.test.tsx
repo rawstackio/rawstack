@@ -48,6 +48,7 @@ describe('SetPasswordForm', () => {
       back: vi.fn(),
       forward: vi.fn(),
       refresh: vi.fn(),
+      bfcacheId: 'test',
     } as ReturnType<typeof useRouter>);
     vi.mocked(useAuth).mockReturnValue({
       user: { id: 'user-123', email: 'test@example.com', roles: [], unverifiedEmail: undefined },

@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
 import { type User } from '@rawstack/api-client';
-import { type SessionData, sessionOptions } from '@/lib/session';
+import { getSessionOptions, type SessionData } from '@/lib/session';
 import { Api } from '@/lib/api/api';
 import DefaultApi from '@/lib/api/api';
 import { createSessionApi } from '@/lib/api/session-api';
@@ -18,7 +18,7 @@ async function saveSession(
   userEmail: string,
 ): Promise<void> {
   const cookieStore = await cookies();
-  const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
+  const session = await getIronSession<SessionData>(cookieStore, getSessionOptions());
   session.accessToken = accessToken;
   session.refreshToken = refreshToken;
   session.expiresAt = expiresAt;
@@ -77,7 +77,7 @@ export async function autoLogin(email: string, token: string): Promise<LoginResu
 
 export async function logout(): Promise<void> {
   const cookieStore = await cookies();
-  const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
+  const session = await getIronSession<SessionData>(cookieStore, getSessionOptions());
 
   await session.destroy();
 }
