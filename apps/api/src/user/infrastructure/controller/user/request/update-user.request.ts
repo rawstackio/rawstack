@@ -1,4 +1,3 @@
-import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 import { UserRoles } from '~/common/domain/enum/user-roles';
 
@@ -12,4 +11,4 @@ export const UpdateUserRequestSchema = z
     message: 'Email, password, or roles must be provided',
   });
 
-export class UpdateUserRequest extends createZodDto(UpdateUserRequestSchema) {}
+export type UpdateUserRequest = z.infer<typeof UpdateUserRequestSchema>;

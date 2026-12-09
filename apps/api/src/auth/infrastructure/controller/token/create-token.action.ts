@@ -3,7 +3,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Response } from 'express';
 import { Cookie } from '../../../../common/infrastructure/security/decorator/cookie.decorator';
 import { randomUUID } from 'crypto';
-import { CreateTokenRequest } from '~/auth/infrastructure/controller/token/request/create-token.request';
+import { CreateTokenRequest, CreateTokenRequestSchema } from './request/create-token.request';
 import { CreateTokenCommand } from '~/auth/application/command/token/create-token.command';
 import { TokenResponseDto } from '~/auth/application/query/token/dto/token.response-dto';
 import { GetTokenQuery } from '~/auth/application/query/token/get-token.query';
@@ -20,7 +20,7 @@ export class CreateTokenAction {
 
   @Post('tokens')
   async invoke(
-    @Body() request: CreateTokenRequest,
+    @Body({ schema: CreateTokenRequestSchema }) request: CreateTokenRequest,
     @Headers('auth-context') authContext?: 'browser',
     @Res({ passthrough: true }) res?: Response,
     @Cookie('refresh-token') refreshToken?: string,

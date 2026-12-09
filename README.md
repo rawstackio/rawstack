@@ -82,7 +82,7 @@ All frontends (web, admin, mobile) install and compile `@rawstack/api-client` fr
 
 ### Prerequisites
 
-- Node.js 24 (default)
+- Node.js 24.15 or later in the 24.x line (default)
 - Docker (for local PostgreSQL and Redis)
 - Git
 

@@ -1,12 +1,17 @@
 import { AsyncLocalStorage } from 'async_hooks';
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import {
+  BadRequestException,
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  StandardSchemaValidationPipe,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
-import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
-import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { LoggedInUser } from './common/domain/logged-in-user';
 import { randomUUID } from 'crypto';
 import { NextFunction, Request } from 'express';
@@ -26,11 +31,9 @@ import { GlobalHttpExceptionFilter } from '~/common/infrastructure/exception/glo
   providers: [
     {
       provide: APP_PIPE,
-      useClass: ZodValidationPipe,
-    },
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: ZodSerializerInterceptor,
+      useValue: new StandardSchemaValidationPipe({
+        exceptionFactory: (errors) => new BadRequestException({ message: 'Validation failed', errors }),
+      }),
     },
     {
       provide: APP_FILTER,
