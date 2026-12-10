@@ -4,6 +4,8 @@ This is a new [**React Native**](https://reactnative.dev) project, bootstrapped 
 
 > **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
 
+RawStack Mobile uses React Native 0.89 and React 19.3. The repository defaults to Node.js 24. Use version 24.3 or newer in the 24.x line. Android builds need JDK 17, Android SDK 37, Build Tools 37.0.0, and NDK 28.2.13676358. iOS builds use Xcode and CocoaPods.
+
 ## Step 1: Start Metro
 
 First, you will need to run **Metro**, the JavaScript build tool for React Native.
@@ -45,7 +47,9 @@ bundle install
 Then, and every time you update your native dependencies, run:
 
 ```sh
+cd ios
 bundle exec pod install
+cd ..
 ```
 
 For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).

@@ -37,7 +37,7 @@ const getStorage = () =>
 
 // Minimal renderHook implementation using react-test-renderer
 function renderAuthHook() {
-  let contextValue = {} as ReturnType<typeof useContext<typeof AuthContext>>;
+  let contextValue: React.ContextType<typeof AuthContext>;
 
   const TestConsumer = () => {
     contextValue = useContext(AuthContext);
@@ -57,7 +57,7 @@ function renderAuthHook() {
   return {
     result: {
       get current() {
-        return contextValue as any;
+        return contextValue;
       },
     },
     unmount: () =>
