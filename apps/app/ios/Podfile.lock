@@ -2112,7 +2112,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNCAsyncStorage (2.2.0):
+  - RNCAsyncStorage (2.2.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2658,7 +2658,7 @@ SPEC CHECKSUMS:
   ReactCommon: 5aac59507ae9a978ae0fcddc91deb00897bd34e7
   ReactNativeDependencies: 0a738c857a038978517a576cad35e0bf3bd7b437
   RNBootSplash: 124ed5c5d5f9ecb2fb1d1ef4c1a745675efeb2d4
-  RNCAsyncStorage: 8416b29f8d2a9a3d53d20de67d9c16b9c0f2fb35
+  RNCAsyncStorage: 77413c7505a84c1a049ad69d7d86741015f3c131
   RNCPicker: 6cf06b09607c5fa5dc2574fb22857a230491ec38
   RNGestureHandler: e6532e318d8b85a2f80f75961318c6bbcd4b2945
   RNScreens: 2bd87d7698d07d582f4553c8e0de3cd87002c80f

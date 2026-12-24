@@ -34,6 +34,13 @@ npm run android
 yarn android
 ```
 
+Gradle packages the shared fonts from `assets/fonts/` during the build. Debug builds use the starter's debug key. Release builds are unsigned by default. To sign a release, set these Gradle properties in `~/.gradle/gradle.properties` or pass them through CI secrets with the `ORG_GRADLE_PROJECT_` prefix.
+
+- `RAWSTACK_UPLOAD_STORE_FILE` should be the absolute path to your upload keystore.
+- `RAWSTACK_UPLOAD_STORE_PASSWORD` is the keystore password.
+- `RAWSTACK_UPLOAD_KEY_ALIAS` is the upload key alias.
+- `RAWSTACK_UPLOAD_KEY_PASSWORD` is the key password.
+
 ### iOS
 
 For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
@@ -51,6 +58,8 @@ cd ios
 bundle exec pod install
 cd ..
 ```
+
+This generates `ios/RawStack.xcworkspace`. Open that workspace when building from Xcode.
 
 For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
 
