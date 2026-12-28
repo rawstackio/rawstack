@@ -22,7 +22,6 @@ const AppContainer = () => {
     <ThemeProvider theme={getColors()}>
       <NavigationContainer>
         <StatusBar
-          backgroundColor={getColors().background}
           barStyle={
             getActiveTheme() === 'dark' ? 'light-content' : 'dark-content'
           }

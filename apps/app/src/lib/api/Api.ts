@@ -102,8 +102,12 @@ class Api {
 
               if ('accessToken' in data.item) {
                 const accessToken = data.item.accessToken;
+                const refreshToken = data.item.refreshToken;
+                if (!refreshToken) {
+                  throw new Error('The mobile session requires a refresh token');
+                }
                 const refreshData = {
-                  token: data.item.refreshToken,
+                  token: refreshToken,
                   expiresAt: new Date(data.item.expiresAt).getTime(),
                   email: this._refreshData.email,
                 };

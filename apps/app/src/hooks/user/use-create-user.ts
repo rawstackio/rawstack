@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Api from '@/lib/api/api.ts';
-import UserModel from '@/lib/model/user-model.ts';
-import { UseMutationWithCallbacksOptions } from '@/hooks/use-mutation-with-callbacks.ts';
+import Api from '../../lib/api/Api';
+import UserModel from '../../lib/model/UserModel';
+import type { UseMutationWithCallbacksOptions } from '../use-mutation-with-callbacks';
 
 interface CreateUserParams {
   email: string;

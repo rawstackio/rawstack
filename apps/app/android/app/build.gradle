@@ -1,3 +1,5 @@
+import javax.inject.Inject
+
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
@@ -72,6 +74,40 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+abstract class SyncSharedFonts extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getFontsDirectory()
+
+    @OutputDirectory
+    abstract DirectoryProperty getAssetsDirectory()
+
+    @Inject
+    abstract FileSystemOperations getFileSystemOperations()
+
+    @TaskAction
+    void syncFonts() {
+        fileSystemOperations.sync {
+            from(fontsDirectory) {
+                include '*.ttf', '*.otf'
+                // React Native loads custom fonts from the APK's assets/fonts directory.
+                into 'fonts'
+            }
+            into assetsDirectory
+        }
+    }
+}
+
+def releaseStoreFile = providers.gradleProperty('RAWSTACK_UPLOAD_STORE_FILE').orNull
+def releaseStorePassword = providers.gradleProperty('RAWSTACK_UPLOAD_STORE_PASSWORD').orNull
+def releaseKeyAlias = providers.gradleProperty('RAWSTACK_UPLOAD_KEY_ALIAS').orNull
+def releaseKeyPassword = providers.gradleProperty('RAWSTACK_UPLOAD_KEY_PASSWORD').orNull
+def releaseSigningValues = [releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+def releaseSigningConfigured = releaseSigningValues.every { it }
+if (releaseSigningValues.any { it } && !releaseSigningConfigured) {
+    throw new GradleException('Set all four RAWSTACK_UPLOAD_* Gradle properties to sign Android release builds.')
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -92,18 +128,35 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (releaseSigningConfigured) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def syncSharedFonts = tasks.register("sync${variant.name.capitalize()}SharedFonts", SyncSharedFonts) {
+            fontsDirectory.set(layout.projectDirectory.dir('../../assets/fonts'))
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(syncSharedFonts, { task -> task.assetsDirectory })
     }
 }
 

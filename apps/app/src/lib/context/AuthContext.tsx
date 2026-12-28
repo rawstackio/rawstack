@@ -130,7 +130,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const response = await Api.auth.createToken(requestBody);
 
-      if ('accessToken' in response.data.item) {
+      if ('accessToken' in response.data.item && response.data.item.refreshToken) {
         return {
           accessToken: response.data.item.accessToken,
           expiresAt: response.data.item.expiresAt,

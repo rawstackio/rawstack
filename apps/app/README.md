@@ -4,6 +4,8 @@ This is a new [**React Native**](https://reactnative.dev) project, bootstrapped 
 
 > **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
 
+RawStack Mobile uses React Native 0.89 and React 19.3. The repository defaults to Node.js 24. Use version 24.3 or newer in the 24.x line. Android builds need JDK 17, Android SDK 37, Build Tools 37.0.0, and NDK 28.2.13676358. iOS builds use Xcode and CocoaPods.
+
 ## Step 1: Start Metro
 
 First, you will need to run **Metro**, the JavaScript build tool for React Native.
@@ -32,6 +34,13 @@ npm run android
 yarn android
 ```
 
+Gradle packages the shared fonts from `assets/fonts/` during the build. Debug builds use the starter's debug key. Release builds are unsigned by default. To sign a release, set these Gradle properties in `~/.gradle/gradle.properties` or pass them through CI secrets with the `ORG_GRADLE_PROJECT_` prefix.
+
+- `RAWSTACK_UPLOAD_STORE_FILE` should be the absolute path to your upload keystore.
+- `RAWSTACK_UPLOAD_STORE_PASSWORD` is the keystore password.
+- `RAWSTACK_UPLOAD_KEY_ALIAS` is the upload key alias.
+- `RAWSTACK_UPLOAD_KEY_PASSWORD` is the key password.
+
 ### iOS
 
 For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
@@ -45,8 +54,12 @@ bundle install
 Then, and every time you update your native dependencies, run:
 
 ```sh
+cd ios
 bundle exec pod install
+cd ..
 ```
+
+This generates `ios/RawStack.xcworkspace`. Open that workspace when building from Xcode.
 
 For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
 

@@ -19,8 +19,12 @@ xcuserdata
 DerivedData
 *.hmap
 *.ipa
+*.xcarchive/
+*.p12
+*.mobileprovision
 *.xcuserstate
 **/.xcode.env.local
+/ios/RawStack.xcworkspace/
 
 # Android/IntelliJ
 #
@@ -31,8 +35,11 @@ local.properties
 *.iml
 *.hprof
 .cxx/
+*.apk
+*.aab
+*.jks
 *.keystore
-!debug.keystore
+!/android/app/debug.keystore
 .kotlin/
 
 # node.js
