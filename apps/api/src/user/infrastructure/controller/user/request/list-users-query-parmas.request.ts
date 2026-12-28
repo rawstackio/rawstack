@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { createZodDto } from 'nestjs-zod';
 
 export const ListUsersQueryParamsSchema = z.object({
   page: z.coerce.number().optional(),
@@ -10,4 +9,4 @@ export const ListUsersQueryParamsSchema = z.object({
   order: z.enum(['DESC', 'ASC']).optional().default('DESC'),
 });
 
-export class ListUsersQueryParamsDto extends createZodDto(ListUsersQueryParamsSchema) {}
+export type ListUsersQueryParamsDto = z.infer<typeof ListUsersQueryParamsSchema>;

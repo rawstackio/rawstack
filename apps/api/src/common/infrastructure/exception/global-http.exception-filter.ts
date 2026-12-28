@@ -1,14 +1,11 @@
-import { ZodError } from 'zod';
 import {
   ArgumentsHost,
   Catch,
   ForbiddenException,
   HttpException,
   HttpStatus,
-  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
-import { ZodSerializationException } from 'nestjs-zod';
 import { BaseExceptionFilter } from '@nestjs/core';
 import { Response } from 'express';
 import AbstractApplicationException from '~/common/application/exception/abstract-application.exception';
@@ -21,20 +18,11 @@ import { UnprocessableEntityException } from '~/common/domain/exception/unproces
 
 @Catch()
 export class GlobalHttpExceptionFilter extends BaseExceptionFilter {
-  private readonly logger = new Logger(GlobalHttpExceptionFilter.name);
-
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const res = ctx.getResponse<Response>();
 
-    // Validation
-    if (exception instanceof ZodSerializationException) {
-      const zodError = exception.getZodError();
-      if (zodError instanceof ZodError) {
-        this.logger.error(`ZodSerializationException: ${zodError.message}`);
-      }
-      super.catch(exception, host);
-    } else if (exception instanceof EntityNotFoundException) {
+    if (exception instanceof EntityNotFoundException) {
       // Domain exceptions
       res.status(HttpStatus.NOT_FOUND).json({
         statusCode: HttpStatus.NOT_FOUND,

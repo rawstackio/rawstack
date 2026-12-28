@@ -11,7 +11,7 @@ You are working on the **RawStack API** (`apps/api`). Apply the context below to
 
 The API is the core backend service. It handles authentication, user-facing domain logic, persistence, validation, and publishing integration events. It is a **NestJS modular monolith** — single deployable, shared infrastructure (NestJS, Prisma, PostgreSQL, Redis), but internally separated by domain.
 
-**Tech stack:** TypeScript · NestJS · PostgreSQL · Prisma · Redis · `@nestjs/cqrs` · Zod via `nestjs-zod` · JWT · Argon2 · AWS EventBridge · Docker
+**Tech stack:** TypeScript 6 · NestJS 12 · PostgreSQL · Prisma · Redis · `@nestjs/cqrs` · Zod 4 with NestJS Standard Schema validation · JWT · Argon2 · AWS EventBridge · Docker
 
 ---
 
@@ -150,6 +150,8 @@ authenticated request
 
 ## Development
 
+Use Node.js 24.15 or later in the 24.x line for local development. If you use `nvm`, run `nvm install` from the repository root to select a current Node.js 24 release.
+
 ```bash
 cd apps/api
 npm install
@@ -157,6 +159,8 @@ docker compose up -d      # starts Postgres + Redis in Docker
 cp .env.dist .env
 npm run dev
 ```
+
+The API and generated Prisma Client use CommonJS. After upgrading an existing checkout, reinstall dependencies and run `npx prisma generate` from `apps/api` with `.env` configured before building, testing, or running the CLI.
 
 **Prisma:**
 ```bash
@@ -179,7 +183,7 @@ npm run rawstack user:create           # create user with email, password, optio
 
 ## Testing
 
-Three levels, each with its own Jest config:
+Run these scripts from `apps/api`. They launch Jest 30 with `--experimental-vm-modules` to load the NestJS 12 ESM packages. Each test level has its own Jest config.
 
 | Level | Command | What it covers | Dependencies |
 |---|---|---|---|
@@ -201,7 +205,7 @@ Containerised, deployed to **AWS ECS Fargate** via CDK.
 ```
 
 - Script reads `AWS_REGION`, `AWS_ACCOUNT_ID`, `CORE_ECR_REPOSITORY_NAME` from `infrastructure/aws/.env`.
-- Multi-stage Dockerfile: builder (compile TS, generate Prisma client) → production (compiled output + prod `node_modules` only).
+- Both Dockerfile stages use `node:24-alpine`. The builder generates Prisma Client and compiles the API. The final stage installs production dependencies and copies the compiled API and Prisma files.
 - On container start, `prisma migrate deploy` runs before NestJS boots.
 - Auto-deployment: CDK deploys a Lambda that listens for ECR `PUSH` events via EventBridge and triggers a new ECS deployment automatically.
 - Health check: `GET /v1/health` must return `200`.
@@ -234,7 +238,7 @@ Domain and application code throws typed exceptions; **never** hand-build HTTP r
   | `ConflictException` | 409 |
   | `ValidationException` / `UnprocessableEntityException` | 422 |
 - **Application exceptions** extend `AbstractApplicationException` (carry their own `code`/`error`).
-- `GlobalHttpExceptionFilter` (`common/infrastructure/exception`) maps all of the above to a consistent JSON body: `{ statusCode, message, error }`. Zod serialization errors are handled here too.
+- `GlobalHttpExceptionFilter` (`common/infrastructure/exception`) maps domain and application exceptions to `{ statusCode, message, error }` and preserves the error body of Nest HTTP exceptions.
 
 Example: `throw new ForbiddenException('only admins can update roles');`
 
@@ -242,21 +246,24 @@ Example: `throw new ForbiddenException('only admins can update roles');`
 
 ## Validation
 
-Request DTOs are Zod schemas via `nestjs-zod`. Define a schema, then extend `createZodDto`:
+Define and export a Zod schema and infer its request type with `z.infer`.
 
 ```typescript
-import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 export const CreateUserRequestSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(8).optional(),
+  password: z.string().min(8, 'Password must be at least 8 characters long').optional(),
 });
 
-export class CreateUserRequest extends createZodDto(CreateUserRequestSchema) {}
+export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>;
 ```
 
 Files live in `infrastructure/controller/<domain>/request/*.request.ts`.
+
+In `CreateUserAction`, import the schema and type, then declare the parameter as `@Body({ schema: CreateUserRequestSchema }) dto: CreateUserRequest`. For query parameters, attach the schema with `@Query({ schema })`, as in `ListUsersAction`.
+
+The global `StandardSchemaValidationPipe` registered in `app.module.ts` passes the parsed value to the action, including any defaults and coercions defined by the schema. Invalid requests return HTTP 400 with `{ statusCode: 400, message: 'Validation failed', errors }`. The `errors` array contains the Zod issues.
 
 ---
 
@@ -271,7 +278,7 @@ Files live in `infrastructure/controller/<domain>/request/*.request.ts`.
 | Suffix | Layer | Role |
 |---|---|---|
 | `*.action.ts` | infrastructure | HTTP endpoint (one action = one route) |
-| `*.request.ts` | infrastructure | Zod request DTO |
+| `*.request.ts` | infrastructure | Zod schema and inferred request type |
 | `*.command.ts` / `*.command-handler.ts` | application | write intent + handler |
 | `*.query.ts` / `*.query-handler.ts` | application | read intent + handler |
 | `*.response-dto.ts` / `*.response-builder.ts` | application | output shape + assembler |
@@ -287,7 +294,7 @@ Files live in `infrastructure/controller/<domain>/request/*.request.ts`.
 1. **Domain model** (`domain/model/<x>/`): aggregate root + domain events, plus `*-repository.interface.ts`.
 2. **Domain service** (`domain/service/<x>/`): business rules; throw domain exceptions. No framework deps.
 3. **Application**: `*.command`/`*.command-handler` (writes) or `*.query`/`*.query-handler` (reads); `*.response-dto` + `*.response-builder` for output.
-4. **Infrastructure**: `*.action.ts` (thin controller — builds command/query, delegates), `*.request.ts` Zod DTO, Prisma repository implementing the domain interface.
+4. **Infrastructure** — define the Zod schema and inferred type in `*.request.ts`, attach the schema in `*.action.ts`, and delegate to the command or query bus. Implement the domain repository interface with Prisma where needed.
 5. **Wire the module** (`<domain>.module.ts`): register controllers, `...commandHandlers`, `...queryHandlers`, response builders, sagas. Bind interfaces via string tokens (`{ provide: 'XRepositoryInterface', useClass: XRepositoryPrisma }`). Domain services are registered with `useFactory` + `inject` (they don't use Nest decorators). `imports: [CqrsModule]`.
 6. **Cross-domain reactions**: add a `*.saga.ts` that listens for domain events and dispatches commands.
 7. **Regenerate the OpenAPI client** after contract changes: `./scripts/generate-api-client.sh`.

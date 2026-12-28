@@ -1,4 +1,3 @@
-import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 export const CreateTokenRequestSchema = z.object({
@@ -9,4 +8,4 @@ export const CreateTokenRequestSchema = z.object({
   invalidateTokens: z.boolean().optional(),
 });
 
-export class CreateTokenRequest extends createZodDto(CreateTokenRequestSchema) {}
+export type CreateTokenRequest = z.infer<typeof CreateTokenRequestSchema>;

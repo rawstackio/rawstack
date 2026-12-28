@@ -1,6 +1,9 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { CreateActionRequestRequest } from '~/auth/infrastructure/controller/action-request/request/create-action-request.request';
+import {
+  CreateActionRequestRequest,
+  CreateTokenActionRequestRequestSchema,
+} from '~/auth/infrastructure/controller/action-request/request/create-action-request.request';
 import { CreateActionRequestCommand } from '~/auth/application/command/action-request/create-action-request.command';
 import { GetActionRequestQuery } from '~/auth/application/query/action-request/get-action-request.query';
 import { ItemResponseDtoInterface } from '~/common/application/query/dto/item-response-dto.interface';
@@ -17,7 +20,7 @@ export class CreateActionRequestAction {
   @Post('action-requests')
   @HttpCode(202)
   async invoke(
-    @Body() request: CreateActionRequestRequest,
+    @Body({ schema: CreateTokenActionRequestRequestSchema }) request: CreateActionRequestRequest,
     @RequestId() requestId: string,
   ): Promise<ItemResponseDtoInterface<ActionRequestResponseDto>> {
     const command = new CreateActionRequestCommand(requestId, request.token);

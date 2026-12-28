@@ -1,4 +1,3 @@
-import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 export const CreateUserRequestSchema = z.object({
@@ -6,4 +5,4 @@ export const CreateUserRequestSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters long').optional(),
 });
 
-export class CreateUserRequest extends createZodDto(CreateUserRequestSchema) {}
+export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>;

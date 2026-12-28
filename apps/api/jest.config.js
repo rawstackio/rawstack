@@ -1,7 +1,7 @@
 module.exports = {
   testMatch: ['<rootDir>/test/unit/**/*.test.ts'],
   transform: {
-    '^.+\\.(t|j)s$': 'ts-jest',
+    '^.+\\.(t|j)s$': ['ts-jest', { diagnostics: { ignoreCodes: [151002] } }],
   },
   moduleFileExtensions: ['ts', 'js', 'json'],
   coverageDirectory: './coverage/unit',

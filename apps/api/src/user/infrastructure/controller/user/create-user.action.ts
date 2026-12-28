@@ -1,7 +1,7 @@
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { UserResponseDto } from '~/user/application/query/user/dto/user.response-dto';
-import { CreateUserRequest } from './request/create-user.request';
+import { CreateUserRequest, CreateUserRequestSchema } from './request/create-user.request';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { CreateUserCommand } from '~/user/application/command/user/create-user.command';
 import { GetUserQuery } from '~/user/application/query/user/get-user.query';
@@ -16,7 +16,7 @@ export class CreateUserAction {
 
   @UseGuards(OptionalGuard)
   @Post()
-  async invoke(@Body() dto: CreateUserRequest): Promise<UserResponseDto> {
+  async invoke(@Body({ schema: CreateUserRequestSchema }) dto: CreateUserRequest): Promise<UserResponseDto> {
     const id = randomUUID();
 
     const command = CreateUserCommand.fromRequest(id, dto);

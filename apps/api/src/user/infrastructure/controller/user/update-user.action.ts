@@ -3,7 +3,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { UserResponseDto } from '~/user/application/query/user/dto/user.response-dto';
 import { GetUserQuery } from '~/user/application/query/user/get-user.query';
 import { JwtGuard } from '~/common/infrastructure/security/guard/auth.guard';
-import { UpdateUserRequest } from './request/update-user.request';
+import { UpdateUserRequest, UpdateUserRequestSchema } from './request/update-user.request';
 import { UpdateUserCommand } from '~/user/application/command/user/update-user.command';
 import { UserUserGuard } from '../../security/guard/user.user.guard';
 
@@ -16,7 +16,10 @@ export class UpdateUserAction {
 
   @UseGuards(JwtGuard, UserUserGuard({ action: 'UPDATE_USER' }))
   @Patch(':userId')
-  async invoke(@Param('userId') id: string, @Body() requestDto: UpdateUserRequest): Promise<UserResponseDto> {
+  async invoke(
+    @Param('userId') id: string,
+    @Body({ schema: UpdateUserRequestSchema }) requestDto: UpdateUserRequest,
+  ): Promise<UserResponseDto> {
     const command = UpdateUserCommand.fromRequest(id, requestDto);
     await this.commandBus.execute(command);
 
