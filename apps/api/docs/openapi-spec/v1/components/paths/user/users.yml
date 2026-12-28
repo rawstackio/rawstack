@@ -44,6 +44,12 @@ get:
         type: string
         enum: [DESC, ASC]
         default: DESC
+    - in: query
+      name: hasAvatar
+      required: false
+      description: Set to true to list users with a current profile avatar.
+      schema:
+        type: boolean
   responses:
     '200':
       description: OK

@@ -4,6 +4,7 @@ import SecondaryHeader from '../components/Header/SecondaryHeader';
 import { useNavigation } from '@react-navigation/native';
 import styled from 'styled-components/native';
 import { useAuth } from '../lib/context/AuthContext';
+import AvatarSetting from '../components/Settings/AvatarSetting';
 import SettingsRow from '../components/Settings/SettingsRow';
 import { Linking, useColorScheme } from 'react-native';
 import { theme } from '../lib/theme';
@@ -82,7 +83,8 @@ const SettingsScreen = () => {
         <Section>
           <SectionHeading>Account</SectionHeading>
           {user?.unverifiedEmail && <EmailVerificationNotification />}
-          <SettingsRow label={'Email'} top={true} onPress={accountSettings} icon={Mail}>
+          {user && <AvatarSetting key={user.id} userId={user.id} mediaId={user.mediaId} avatar={user.avatar} />}
+          <SettingsRow label={'Email'} top={!user} onPress={accountSettings} icon={Mail}>
             <ThemeAwareText>{user?.email}</ThemeAwareText>
           </SettingsRow>
           <SettingsRow label={'Password'} onPress={passwordSettings} icon={Lock}>

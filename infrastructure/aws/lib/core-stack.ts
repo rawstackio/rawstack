@@ -2,6 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as rds from "aws-cdk-lib/aws-rds";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
+import * as s3 from "aws-cdk-lib/aws-s3";
 import * as ecs from "aws-cdk-lib/aws-ecs";
 import { Construct } from "constructs";
 import * as ecr from "aws-cdk-lib/aws-ecr";
@@ -48,6 +49,7 @@ interface CoreStackConfig {
   // Application configuration
   readonly jwtAccessTokenTtl: string;
   readonly jwtSecret: string;
+  readonly media?: { bucketName: string; publicUrl: string };
 
   // Infrastructure configuration
   readonly environment?: string;
@@ -169,7 +171,17 @@ export class CoreStack extends cdk.Stack {
       );
     }
 
+    const bucketName = process.env.CORE_MEDIA_BUCKET_NAME?.trim();
+    const publicUrl = process.env.CORE_MEDIA_PUBLIC_URL?.trim();
+    if (Boolean(bucketName) !== Boolean(publicUrl)) {
+      throw new Error('Set CORE_MEDIA_BUCKET_NAME and CORE_MEDIA_PUBLIC_URL together, or leave both empty.');
+    }
+    if (bucketName && !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucketName)) {
+      throw new Error('CORE_MEDIA_BUCKET_NAME must be a single S3 bucket name.');
+    }
+
     const config: CoreStackConfig = {
+      media: bucketName && publicUrl ? { bucketName, publicUrl } : undefined,
       ecrRepositoryName: process.env.CORE_ECR_REPOSITORY_NAME!,
       databaseName: process.env.CORE_DB_NAME!,
       databaseUser: process.env.CORE_DB_USER!,
@@ -359,6 +371,19 @@ export class CoreStack extends cdk.Stack {
       })
     );
 
+    // Import by name so Core never needs a CloudFormation export from Media.
+    if (config.media) {
+      const bucket = s3.Bucket.fromBucketName(this, 'ApiMediaBucket', config.media.bucketName);
+      taskRole.addToPolicy(new iam.PolicyStatement({
+        actions: ['s3:GetObject', 's3:PutObject'],
+        resources: [bucket.arnForObjects('*')],
+      }));
+      taskRole.addToPolicy(new iam.PolicyStatement({
+        actions: ['s3:ListBucket'],
+        resources: [bucket.bucketArn],
+      }));
+    }
+
     // Grant read access to database secret
     databaseSecret.grantRead(taskExecutionRole);
 
@@ -387,6 +412,11 @@ export class CoreStack extends cdk.Stack {
       environment: {
         // Non-sensitive environment variables
         SYSTEM_NAME: 'core-api',
+        ...(config.media && {
+          MEDIA_BUCKET_NAME: config.media.bucketName,
+          MEDIA_S3_REGION: this.region,
+          MEDIA_PUBLIC_URL: config.media.publicUrl,
+        }),
         DB_HOST: this.database.instanceEndpoint.hostname,
         DB_NAME: config.databaseName,
         DB_PORT: (config.databasePort || CoreStack.DEFAULT_DATABASE_PORT).toString(),

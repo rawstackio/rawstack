@@ -1,11 +1,11 @@
 'use server';
 
-import { type UpdateUserRequest, type User } from '@rawstack/api-client';
+import { type UpdateUserRequest, type UserResponse } from '@rawstack/api-client';
 import { createSessionApi } from '@/lib/api/session-api';
 import { ApiError } from '@/lib/api/exception/errors';
 
 export type UpdateUserResult =
-  | { ok: true; user: User }
+  | ({ ok: true } & UserResponse)
   | { ok: false; error: { statusCode: number; type: string; message: string } };
 
 export async function updateUser(userId: string, params: UpdateUserRequest): Promise<UpdateUserResult> {
@@ -14,7 +14,7 @@ export async function updateUser(userId: string, params: UpdateUserRequest): Pro
 
   try {
     const { data } = await ctx.api.user.updateUser(userId, params);
-    return { ok: true, user: data.item };
+    return { ok: true, ...data };
   } catch (err) {
     if (err instanceof ApiError) {
       return { ok: false, error: { statusCode: err.statusCode, type: err.type, message: err.message } };

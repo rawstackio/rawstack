@@ -27,7 +27,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     getMe()
-      .then((u) => { if (u) setUser(UserModel.createFromApiUser(u)); })
+      .then((u) => { if (u) setUser(UserModel.createFromApiUser(u.item, u.included)); })
       .catch(() => {});
   }, []);
 
@@ -47,7 +47,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
       throw new ApiError(result.error.statusCode, result.error.type, result.error.message);
     }
 
-    setUser(UserModel.createFromApiUser(result.user));
+    setUser(UserModel.createFromApiUser(result.item, result.included));
   };
 
   const handleLogout = async () => {
@@ -57,7 +57,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const refreshUser = async () => {
     const u = await getMe();
-    setUser(u ? UserModel.createFromApiUser(u) : undefined);
+    setUser(u ? UserModel.createFromApiUser(u.item, u.included) : undefined);
   };
 
   return (

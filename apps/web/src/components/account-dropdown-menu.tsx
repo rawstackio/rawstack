@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
 import Logout from '@/components/icon/items/logout';
 import Settings from '@/components/icon/items/settings';
@@ -18,7 +18,7 @@ import { usePathname, useRouter } from 'next/navigation';
 const PROTECTED_ROUTES = ['/account'];
 
 export function AccountDropdownMenu() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -32,9 +32,12 @@ export function AccountDropdownMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Avatar>
-          <AvatarFallback>RS</AvatarFallback>
-        </Avatar>
+        <button type="button" className="rounded-full focus-visible:outline-2" aria-label="Account menu">
+          <Avatar>
+            {user?.avatar?.previewUrl && <AvatarImage className="object-cover" src={user.avatar.previewUrl} alt="" />}
+            <AvatarFallback>{user?.email.slice(0, 2).toUpperCase() ?? 'RS'}</AvatarFallback>
+          </Avatar>
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem>

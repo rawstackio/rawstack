@@ -28,7 +28,7 @@ export function useListUsers({ page, perPage, searchQuery, roleFilter, orderBy, 
         perPage,
         totalPages,
         totalItems,
-        items: data.items.map((item) => UserModel.createFromApiUser(item)),
+        items: data.items.map((item) => UserModel.createFromApiUser(item, data.included)),
       };
     },
     placeholderData: keepPreviousData,

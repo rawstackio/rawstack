@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **roles** | **Array&lt;string&gt;** |  | [default to undefined]
 **email** | **string** |  | [default to undefined]
 **unverifiedEmail** | **string** |  | [optional] [default to undefined]
+**mediaId** | **string** | Registered media for the user\&#39;s profile avatar. | [optional] [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
 
@@ -22,6 +23,7 @@ const instance: User = {
     roles,
     email,
     unverifiedEmail,
+    mediaId,
     createdAt,
     updatedAt,
 };

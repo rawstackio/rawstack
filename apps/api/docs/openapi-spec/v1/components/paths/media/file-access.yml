@@ -1,0 +1,28 @@
+post:
+  summary: Issues upload and download URLs for media
+  description: Use PUT with the returned headers for uploads and GET for downloads. Image transform requests return the requested CDN URL.
+  security:
+    - BearerToken: []
+  tags: [media]
+  operationId: createFileAccess
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../schemas/media/request.yml#/CreateFileAccessRequest'
+  responses:
+    '201':
+      description: Media URLs issued
+      content:
+        application/json:
+          schema:
+            $ref: '../../schemas/media/response.yml#/FileAccessResponse'
+    '400':
+      description: Invalid request
+    '404':
+      description: Download asset is missing or belongs to another user
+    '422':
+      description: An image transform was requested for a non-image asset
+    '503':
+      description: Required media storage or delivery is unconfigured

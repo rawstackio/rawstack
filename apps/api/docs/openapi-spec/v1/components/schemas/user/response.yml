@@ -2,9 +2,21 @@ UserResponse:
   type: object
   required:
     - item
+    - included
   properties:
     item:
       $ref: '#/User'
+    included:
+      $ref: '#/UserIncluded'
+UserIncluded:
+  type: object
+  required: [media]
+  properties:
+    media:
+      type: object
+      description: Active avatar media keyed by media ID for the returned users.
+      additionalProperties:
+        $ref: '../media/response.yml#/MediaDto'
 User:
   type: object
   required:
@@ -26,6 +38,11 @@ User:
       type: string
     unverifiedEmail:
       type: string
+    mediaId:
+      type: string
+      format: uuid
+      nullable: true
+      description: Registered media for the user's profile avatar.
     createdAt:
       type: string
       format: date-time
@@ -37,11 +54,14 @@ UserListResponse:
   required:
     - items
     - meta
+    - included
   properties:
     items:
       type: array
       items:
         $ref: '#/User'
+    included:
+      $ref: '#/UserIncluded'
     meta:
       type: object
       required:

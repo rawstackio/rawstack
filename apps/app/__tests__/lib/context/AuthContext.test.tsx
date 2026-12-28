@@ -4,6 +4,8 @@ import AuthProvider, { AuthContext, AuthData } from '../../../src/lib/context/Au
 import { ApiError } from '../../../src/lib/api/exception/errors';
 import UserModel from '../../../src/lib/model/UserModel';
 
+jest.mock('react-native-config', () => ({}));
+
 jest.mock('../../../src/lib/api/Api', () => ({
   __esModule: true,
   default: {

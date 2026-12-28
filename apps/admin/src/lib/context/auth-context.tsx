@@ -166,7 +166,7 @@ const AuthProvider = ({ children }: Props) => {
     const { data: userBody, status: userStatus } = await Api.user.getCurrentUser();
 
     if (userStatus === 200) {
-      return UserModel.createFromApiUser(userBody.item);
+      return UserModel.createFromApiUser(userBody.item, userBody.included);
     }
 
     throw new AuthenticationError('Could not fetch user', 'USER_NOT_FOUND');

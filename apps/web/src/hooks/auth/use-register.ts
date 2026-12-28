@@ -15,7 +15,7 @@ export function useRegister(options?: UseMutationWithCallbacksOptions<RegisterPa
     const result = await register(data.email, data.password);
     await refreshUser();
     if (!result.ok) throw new Error(result.error.message);
-    return UserModel.createFromApiUser(result.user);
+    return UserModel.createFromApiUser(result.item, result.included);
   }, options);
 
   return { register: mutate, isBusy: isPending };

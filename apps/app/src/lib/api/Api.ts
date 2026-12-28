@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosError } from 'axios';
-import { Configuration, AuthenticationApi, UserApi } from '@rawstack/api-client';
+import { Configuration, AuthenticationApi, MediaApi, UserApi } from '@rawstack/api-client';
 import { Mutex, withTimeout } from 'async-mutex';
 import { API_URL } from '../config/env';
 import { ApiError } from './exception/errors';
@@ -13,6 +13,7 @@ export type refreshData = {
 class Api {
   public auth!: AuthenticationApi;
   public user!: UserApi;
+  public media!: MediaApi;
 
   private readonly axiosInstance: AxiosInstance;
   private _accessToken?: string = undefined;
@@ -68,6 +69,7 @@ class Api {
     });
 
     this.user = new UserApi(configuration, undefined, this.axiosInstance);
+    this.media = new MediaApi(configuration, undefined, this.axiosInstance);
     this.auth = new AuthenticationApi(configuration, undefined, this.axiosInstance);
   }
 

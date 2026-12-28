@@ -32,7 +32,7 @@ export function useUpdateUser(options?: UseMutationWithCallbacksOptions<UpdateUs
         roles: existingRoles as UpdateUserRequestRolesEnum[],
       });
 
-      return UserModel.createFromApiUser(response.data.item);
+      return UserModel.createFromApiUser(response.data.item, response.data.included);
     },
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });

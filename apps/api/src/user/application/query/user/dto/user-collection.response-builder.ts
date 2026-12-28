@@ -1,3 +1,4 @@
+import { UserResponseBuilder } from './user.response-builder';
 import { Inject, Injectable } from '@nestjs/common';
 import { UserDtoProvider } from '~/common/application/query/user/user.dto-provider';
 import { UserCollectionResponseDto } from './user-collection.response-dto';
@@ -13,6 +14,7 @@ export class UserCollectionResponseBuilder {
   constructor(
     @Inject('UserRepositoryInterface') private repository: UserRepositoryInterface,
     private dtoProvider: UserDtoProvider,
+    private readonly userResponse: UserResponseBuilder,
   ) {}
 
   async build(
@@ -22,12 +24,16 @@ export class UserCollectionResponseBuilder {
     role?: UserRoles,
     orderBy?: string,
     order?: string,
+    hasAvatar?: boolean,
   ): Promise<UserCollectionResponseDto> {
     page = page || PAGINATION_DEFAULT_PAGE;
     const take = perPage || PAGINATION_DEFAULT_PER_PAGE;
 
-    const users = await this.dtoProvider.list(page, take, q, role, orderBy, order);
-    const count = await this.repository.count(q, role);
+    const users = await this.dtoProvider.list(page, take, q, role, orderBy, order, hasAvatar);
+    const [count, included] = await Promise.all([
+      this.repository.count(q, role, hasAvatar),
+      this.userResponse.buildIncluded(users),
+    ]);
 
     const meta = {
       pagination: {
@@ -39,6 +45,7 @@ export class UserCollectionResponseBuilder {
 
     return {
       items: users,
+      included,
       meta,
     };
   }

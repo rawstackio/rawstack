@@ -19,7 +19,7 @@ export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRe
       try {
         // update
         if (user.internalId) {
-          const data: Prisma.UserUpdateInput = {
+          const data: Prisma.UserUncheckedUpdateInput = {
             id: user.id.toString(),
             email: user.email.toString(),
             unverifiedEmail: user.unverifiedEmail?.toString() || null,
@@ -28,12 +28,14 @@ export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRe
             updatedAt: user.updatedAt.toDate(),
             deletedAt: user.deletedAt?.toDate(),
             hash: user.password,
+            ...(user.avatarMediaChanged && { mediaId: user.mediaId?.toString() ?? null }),
           };
 
-          await this.prisma.user.update({
+          const updatedUser = await this.prisma.user.update({
             where: { id: user.id.toString() },
             data,
           });
+          user.restoreAvatar(updatedUser.mediaId ? new Id(updatedUser.mediaId) : null);
         }
         // create
         else {
@@ -83,14 +85,9 @@ export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRe
   }
 
   async findByIds(ids: Id[]): Promise<UserModel[]> {
-    const idStrings = ids.map((id) => id.toString());
-    const rows = await this.prisma.user.findMany({ where: { id: { in: idStrings } } });
-
-    if (rows.length !== ids.length) {
-      const foundIds = rows.map((user) => user.id);
-      const missingIds = idStrings.filter((id) => !foundIds.includes(id));
-      throw new EntityNotFoundException(`Users with ids "${missingIds.join(', ')}" not found`);
-    }
+    const rows = await this.prisma.user.findMany({
+      where: { id: { in: ids.map(String) }, deletedAt: null },
+    });
 
     return rows.map((row) => this.modelFromPrisma(row));
   }
@@ -102,8 +99,9 @@ export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRe
     role?: UserRoles,
     orderBy?: string,
     order?: string,
+    hasAvatar?: boolean,
   ): Promise<string[]> {
-    const where = this.listQueryWhereClause(q, role);
+    const where = this.listQueryWhereClause(q, role, hasAvatar);
 
     const users = await this.prisma.user.findMany({
       skip: (page - 1) * perPage,
@@ -122,14 +120,14 @@ export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRe
     return users.map((user) => user.id);
   }
 
-  async count(q?: string, role?: UserRoles): Promise<number> {
-    const where = this.listQueryWhereClause(q, role);
+  async count(q?: string, role?: UserRoles, hasAvatar?: boolean): Promise<number> {
+    const where = this.listQueryWhereClause(q, role, hasAvatar);
     return this.prisma.user.count({
       where,
     });
   }
 
-  private listQueryWhereClause(q?: string, role?: UserRoles): Prisma.UserWhereInput {
+  private listQueryWhereClause(q?: string, role?: UserRoles, hasAvatar?: boolean): Prisma.UserWhereInput {
     let where: Prisma.UserWhereInput = { deletedAt: null };
 
     if (q) {
@@ -144,6 +142,14 @@ export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRe
 
     if (role) {
       where = { ...where, roles: { has: role } };
+    }
+
+    if (hasAvatar) {
+      where.avatarMedia = {
+        deletedAt: null,
+        type: 'IMAGE',
+        assets: { some: { deletedAt: null, mimeType: { startsWith: 'image/' } } },
+      };
     }
 
     return where;
@@ -167,6 +173,7 @@ export class UserRepositoryPrisma extends BaseRepositoryPrisma implements UserRe
       dayjs(prismaUser.updatedAt),
       prismaUser.unverifiedEmail ? new Email(prismaUser.unverifiedEmail) : null,
       prismaUser.deletedAt ? dayjs(prismaUser.deletedAt) : undefined,
+      prismaUser.mediaId ? new Id(prismaUser.mediaId) : null,
     );
 
     if (existing) {

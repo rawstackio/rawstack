@@ -13,9 +13,10 @@ export interface UserRepositoryInterface {
     role?: UserRoles,
     orderBy?: string,
     order?: string,
+    hasAvatar?: boolean,
   ): Promise<string[]>;
 
-  count(q?: string, role?: UserRoles): Promise<number>;
+  count(q?: string, role?: UserRoles, hasAvatar?: boolean): Promise<number>;
 
   findById(id: Id): Promise<UserModel>;
 

@@ -12,13 +12,22 @@ import { Id } from '~/common/domain/model/value-object/id';
 export class UpdateUserService {
   constructor(private repository: UserRepositoryInterface) {}
 
-  async invoke(actor: LoggedInUser, id: Id, email?: Email, password?: string, roles?: UserRoles[]): Promise<void> {
+  async invoke(
+    actor: LoggedInUser,
+    id: Id,
+    email?: Email,
+    password?: string,
+    roles?: UserRoles[],
+    mediaId?: Id | null,
+  ): Promise<void> {
     if (!actor.id.equals(id) && !actor.roles.includes(UserRoles.Admin)) {
       throw new ForbiddenException(`actor ${actor.id} is not allowed to update user ${id.toString()}`);
     }
 
-    if (!email && !password && !roles) {
-      throw new ValidationException('at least one value (email, password, roles) must be provided to update user');
+    if (!email && !password && !roles && mediaId === undefined) {
+      throw new ValidationException(
+        'at least one value (email, password, roles, mediaId) must be provided to update user',
+      );
     }
 
     const user = await this.repository.findById(id);
@@ -48,6 +57,10 @@ export class UpdateUserService {
     if (password) {
       const hashedPassword = await argon.hash(password);
       user.updatePassword(dateNow, hashedPassword);
+    }
+
+    if (mediaId !== undefined) {
+      user.updateAvatarMedia(dateNow, mediaId);
     }
 
     await this.repository.persist(user);

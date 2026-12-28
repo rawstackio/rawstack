@@ -1,33 +1,12 @@
 #!/usr/bin/env node
 import "source-map-support/register";
 import * as cdk from "aws-cdk-lib";
-import * as dotenv from "dotenv";
-import * as fs from "fs";
-import * as path from "path";
+import { env } from "./environment";
 import { CoreStack } from "../lib/core-stack";
 import { WebStack } from "../lib/web-stack";
 import { AdminStack } from "../lib/admin-stack";
 
-// Load environment variables from .env file if it exists
-const envPath = path.resolve(__dirname, "../.env");
-
-if (fs.existsSync(envPath)) {
-  dotenv.config({ path: envPath });
-} else {
-  console.warn(
-    "Warning: .env file not found at infrastructure/.env\n" +
-    "Make sure to set required environment variables."
-  );
-}
-
-// Create CDK app
 const app = new cdk.App();
-
-// Define AWS environment
-const env = {
-  account: process.env.AWS_ACCOUNT_ID,
-  region: process.env.AWS_REGION,
-};
 
 // Core stack - provides VPC, database, and core API infrastructure
 const coreStack = new CoreStack(app, "core", {

@@ -2,6 +2,9 @@ import { ValidationException } from '~/common/domain/exception/validation.except
 import { randomUUID } from 'crypto';
 
 export class Id {
+  static readonly UUID_PATTERN = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
+  private static readonly UUID_REGEX = new RegExp(`^${Id.UUID_PATTERN}$`, 'i');
+
   private readonly value: string;
 
   constructor(id: string) {
@@ -19,9 +22,7 @@ export class Id {
       throw new ValidationException('ID cannot be empty');
     }
 
-    // Validate UUID format (accepts any UUID version)
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(trimmedId)) {
+    if (!Id.UUID_REGEX.test(trimmedId)) {
       throw new ValidationException('ID must be a valid UUID');
     }
   }

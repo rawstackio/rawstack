@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/context/auth-context.tsx';
 import { Input } from '@/components/ui/input.tsx';
 import { Switch } from '@/components/ui/switch';
+import { AvatarSetting } from '@/components/form/avatar-setting';
 import { Error } from '@/components/form/error.tsx';
 import { useGetUser } from '@/hooks/user/use-get-user.ts';
 import { useCreateUser } from '@/hooks/user/use-create-user.ts';
@@ -113,6 +114,19 @@ export function AccountForm({ userId }: Props) {
 
   return (
     <form className={'space-y-6'} onSubmit={handleSubmit(onSubmit)}>
+      {user && isOwner() && (
+        <AvatarSetting key={user.id} userId={user.id} mediaId={user.mediaId} avatarUrl={user.avatarUrl} email={user.email} />
+      )}
+      {accountUser && !isOwner() && (
+        <AvatarSetting
+          key={`${accountUser.id}-${accountUser.mediaId ?? 'none'}`}
+          userId={accountUser.id}
+          mediaId={accountUser.mediaId}
+          avatarUrl={accountUser.avatarUrl}
+          email={accountUser.email}
+          moderate
+        />
+      )}
       {accountUser && (
         <div className="space-y-2 max-w-2xl">
           <label className="text-sm font-medium leading-none">Id</label>

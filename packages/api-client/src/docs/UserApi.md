@@ -235,6 +235,7 @@ let q: string; // (optional) (default to undefined)
 let role: 'ADMIN' | 'VERIFIED_USER'; //Filter users by role (optional) (default to undefined)
 let orderBy: 'createdAt' | 'updatedAt' | 'email'; //Field to order results by (optional) (default to 'updatedAt')
 let order: 'DESC' | 'ASC'; //Sort order (ascending or descending) (optional) (default to 'DESC')
+let hasAvatar: boolean; //Set to true to list users with a current profile avatar. (optional) (default to undefined)
 
 const { status, data } = await apiInstance.listUsers(
     page,
@@ -242,7 +243,8 @@ const { status, data } = await apiInstance.listUsers(
     q,
     role,
     orderBy,
-    order
+    order,
+    hasAvatar
 );
 ```
 
@@ -256,6 +258,7 @@ const { status, data } = await apiInstance.listUsers(
 | **role** | [**&#39;ADMIN&#39; | &#39;VERIFIED_USER&#39;**]**Array<&#39;ADMIN&#39; &#124; &#39;VERIFIED_USER&#39;>** | Filter users by role | (optional) defaults to undefined|
 | **orderBy** | [**&#39;createdAt&#39; | &#39;updatedAt&#39; | &#39;email&#39;**]**Array<&#39;createdAt&#39; &#124; &#39;updatedAt&#39; &#124; &#39;email&#39;>** | Field to order results by | (optional) defaults to 'updatedAt'|
 | **order** | [**&#39;DESC&#39; | &#39;ASC&#39;**]**Array<&#39;DESC&#39; &#124; &#39;ASC&#39;>** | Sort order (ascending or descending) | (optional) defaults to 'DESC'|
+| **hasAvatar** | [**boolean**] | Set to true to list users with a current profile avatar. | (optional) defaults to undefined|
 
 
 ### Return type

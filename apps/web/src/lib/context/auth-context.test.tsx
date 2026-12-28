@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import React from 'react';
-import { type User } from '@rawstack/api-client';
+import { type UserResponse } from '@rawstack/api-client';
 import AuthProvider, { useAuth } from './auth-context';
 import { AuthenticationError } from '../api/exception/errors';
 import * as authActions from '@/actions/auth';
@@ -16,13 +16,16 @@ vi.mock('@/actions/auth', () => ({
 
 const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{children}</AuthProvider>;
 
-const userPayload: User = {
-  id: 'user-1',
-  email: 'test@example.com',
-  roles: ['VERIFIED_USER'],
-  unverifiedEmail: undefined,
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-01-01T00:00:00.000Z',
+const userPayload: UserResponse = {
+  included: { media: {} },
+  item: {
+    id: 'user-1',
+    email: 'test@example.com',
+    roles: ['VERIFIED_USER'],
+    unverifiedEmail: undefined,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
 };
 
 beforeEach(() => {
@@ -33,7 +36,7 @@ beforeEach(() => {
 
 describe('login with email and password', () => {
   it('calls login action, sets user on success', async () => {
-    vi.mocked(authActions.login).mockResolvedValue({ ok: true, user: userPayload });
+    vi.mocked(authActions.login).mockResolvedValue({ ok: true, ...userPayload });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -45,7 +48,7 @@ describe('login with email and password', () => {
   });
 
   it('delegates credentials to the login action', async () => {
-    vi.mocked(authActions.login).mockResolvedValue({ ok: true, user: userPayload });
+    vi.mocked(authActions.login).mockResolvedValue({ ok: true, ...userPayload });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -74,7 +77,7 @@ describe('login with email and password', () => {
 
 describe('login with refresh token (auto-login)', () => {
   it('calls autoLogin action and sets user on success', async () => {
-    vi.mocked(authActions.autoLogin).mockResolvedValue({ ok: true, user: userPayload });
+    vi.mocked(authActions.autoLogin).mockResolvedValue({ ok: true, ...userPayload });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -103,7 +106,7 @@ describe('login with refresh token (auto-login)', () => {
 
 describe('logout', () => {
   it('calls logout action and clears user state', async () => {
-    vi.mocked(authActions.login).mockResolvedValue({ ok: true, user: userPayload });
+    vi.mocked(authActions.login).mockResolvedValue({ ok: true, ...userPayload });
     vi.mocked(authActions.logout).mockResolvedValue();
 
     const { result } = renderHook(() => useAuth(), { wrapper });

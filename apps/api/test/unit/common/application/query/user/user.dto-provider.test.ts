@@ -106,7 +106,7 @@ describe('UserDtoProvider', () => {
         const result = await userDtoProvider.list(page, perPage, q);
 
         expect(result).toEqual([]);
-        expect(repository.listIds).toHaveBeenCalledWith(page, perPage, q, undefined, undefined, undefined);
+        expect(repository.listIds).toHaveBeenCalledWith(page, perPage, q, undefined, undefined, undefined, undefined);
         expect(cache.getMany).not.toHaveBeenCalled();
       });
 
@@ -131,7 +131,7 @@ describe('UserDtoProvider', () => {
         const result = await userDtoProvider.list(page, perPage, q);
 
         expect(result).toEqual([userDto1, userDto2, userDto3]);
-        expect(repository.listIds).toHaveBeenCalledWith(page, perPage, q, undefined, undefined, undefined);
+        expect(repository.listIds).toHaveBeenCalledWith(page, perPage, q, undefined, undefined, undefined, undefined);
         expect(cache.getMany).toHaveBeenCalledWith([id1, id2, id3], 'UserDto', UserDto.version, expect.any(Function));
         expect(repository.findByIds).toHaveBeenCalledWith([{ value: id2 }]);
         expect(cache.set).toHaveBeenCalledWith(userDto2);

@@ -3,10 +3,10 @@
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useResendVerificationEmail } from '@/hooks/user/use-resend-verification-email';
-import { type UserDTO } from '@/lib/model/user-model';
+import type UserModel from '@/lib/model/user-model';
 
 type Props = {
-  user: UserDTO;
+  user: UserModel;
 };
 
 export const UnverifiedEmailBanner = ({ user }: Props) => {

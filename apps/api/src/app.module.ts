@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
+import { MediaModule } from './media/media.module';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
@@ -27,6 +28,7 @@ import { GlobalHttpExceptionFilter } from '~/common/infrastructure/exception/glo
     AuthModule,
     CommonModule,
     UserModule,
+    MediaModule,
   ],
   providers: [
     {

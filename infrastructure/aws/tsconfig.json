@@ -11,9 +11,8 @@
   },
   "include": [
     "bin",
-    "core-stack/lib",
-    "web-stack/lib",
-    "pre-merge-stacks/admin-stack/lib"
+    "lib",
+    "lambda"
   ],
   "exclude": [
     "node_modules",

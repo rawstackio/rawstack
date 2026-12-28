@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { IconDashboard, IconUsers } from '@tabler/icons-react';
+import { IconDashboard, IconPhoto, IconUsers } from '@tabler/icons-react';
 
 import { NavMain } from '@/components/layout/nav-main.tsx';
 import { NavUser } from '@/components/layout/nav-user.tsx';
@@ -11,29 +11,31 @@ import {
   SidebarMenu,
   SidebarMenuItem,
 } from '@/components/ui/sidebar.tsx';
+import { useAuth } from '@/lib/context/auth-context';
 import Logo from '@/components/layout/logo.tsx';
 
-const data = {
-  user: {
-    name: 'shadcn',
-    email: 'm@example.com',
-    avatar: '/avatars/shadcn.jpg',
+const navigation = [
+  {
+    title: 'Dashboard',
+    url: '/',
+    icon: IconDashboard,
   },
-  navMain: [
-    {
-      title: 'Dashboard',
-      url: '/',
-      icon: IconDashboard,
-    },
-    {
-      title: 'Users',
-      url: '/users',
-      icon: IconUsers,
-    },
-  ],
-};
+  {
+    title: 'Users',
+    url: '/users',
+    icon: IconUsers,
+  },
+  {
+    title: 'Media',
+    url: '/media',
+    icon: IconPhoto,
+  },
+];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { user } = useAuth();
+  const items = user?.isAdmin ? navigation : navigation.filter((item) => item.url !== '/media');
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -46,7 +48,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={items} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

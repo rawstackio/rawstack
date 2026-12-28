@@ -1,3 +1,4 @@
+import UserModel from '@/lib/model/user-model';
 import { updateUser } from '@/actions/user';
 import { useMutationWithCallbacks, type UseMutationWithCallbacksOptions } from '@/hooks/use-mutation-with-callbacks';
 
@@ -18,7 +19,7 @@ export function useUpdateAccount(options?: UseMutationWithCallbacksOptions<Updat
         const err = Object.assign(new Error(result.error.message), { statusCode: result.error.statusCode });
         throw err;
       }
-      return result.user;
+      return UserModel.createFromApiUser(result.item, result.included);
     },
     options,
   );

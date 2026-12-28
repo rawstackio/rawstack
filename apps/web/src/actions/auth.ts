@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
-import { type User } from '@rawstack/api-client';
+import { type UserResponse } from '@rawstack/api-client';
 import { getSessionOptions, type SessionData } from '@/lib/session';
 import { Api } from '@/lib/api/api';
 import DefaultApi from '@/lib/api/api';
@@ -26,17 +26,17 @@ async function saveSession(
   await session.save();
 }
 
-async function getCurrentUserWithToken(accessToken: string): Promise<User> {
+async function getCurrentUserWithToken(accessToken: string): Promise<UserResponse> {
   const api = new Api();
   api.accessToken = accessToken;
   const { data } = await api.user.getCurrentUser();
-  return data.item;
+  return data;
 }
 
 // ─── Actions ────────────────────────────────────────────────────────────────
 
 export type LoginResult =
-  | { ok: true; user: User }
+  | ({ ok: true } & UserResponse)
   | { ok: false; error: { statusCode: number; type: string; message: string } };
 
 export async function login(email: string, password: string): Promise<LoginResult> {
@@ -48,7 +48,7 @@ export async function login(email: string, password: string): Promise<LoginResul
     await saveSession(tokens.accessToken, tokens.refreshToken, tokens.expiresAt, normalizedEmail);
 
     const user = await getCurrentUserWithToken(tokens.accessToken);
-    return { ok: true, user };
+    return { ok: true, ...user };
   } catch (err) {
     if (err instanceof ApiError) {
       return { ok: false, error: { statusCode: err.statusCode, type: err.type, message: err.message } };
@@ -66,7 +66,7 @@ export async function autoLogin(email: string, token: string): Promise<LoginResu
     await saveSession(tokens.accessToken, tokens.refreshToken, tokens.expiresAt, normalizedEmail);
 
     const user = await getCurrentUserWithToken(tokens.accessToken);
-    return { ok: true, user };
+    return { ok: true, ...user };
   } catch (err) {
     if (err instanceof ApiError) {
       return { ok: false, error: { statusCode: err.statusCode, type: err.type, message: err.message } };
@@ -82,19 +82,19 @@ export async function logout(): Promise<void> {
   await session.destroy();
 }
 
-export async function getMe(): Promise<User | null> {
+export async function getMe(): Promise<UserResponse | null> {
   const ctx = await createSessionApi({ writeSession: true });
   if (!ctx) return null;
   try {
     const { data } = await ctx.api.user.getCurrentUser();
-    return data.item;
+    return data;
   } catch {
     return null;
   }
 }
 
 export type RegisterResult =
-  | { ok: true; user: User }
+  | ({ ok: true } & UserResponse)
   | { ok: false; error: { statusCode: number; type: string; message: string } };
 
 export async function register(email: string, password: string): Promise<RegisterResult> {
@@ -108,7 +108,7 @@ export async function register(email: string, password: string): Promise<Registe
 
     await saveSession(tokens.accessToken, tokens.refreshToken, tokens.expiresAt, normalizedEmail);
 
-    return { ok: true, user: userData.item };
+    return { ok: true, ...userData };
   } catch (err) {
     if (err instanceof ApiError) {
       return { ok: false, error: { statusCode: err.statusCode, type: err.type, message: err.message } };

@@ -4,7 +4,9 @@ import { ConfigService } from '@nestjs/config';
 import { AsyncLocalStorage } from 'async_hooks';
 import { Global, Module } from '@nestjs/common';
 import { JwtStrategy } from './infrastructure/security/strategy/jwt.strategy';
+import { MediaDtoProvider } from './application/query/media/media.dto-provider';
 import { UserDtoProvider } from './application/query/user/user.dto-provider';
+import { MediaModule } from '~/media/media.module';
 import { UserModule } from '~/user/user.module';
 import { PrismaService } from './infrastructure/persistence/prisma/prisma.service';
 import RedisCacheHandler from './infrastructure/cache/redis/redis.cache-handler';
@@ -41,6 +43,7 @@ export const isTestEnvironment = () => {
     LoggedInUserProvider,
     PrismaService,
     JwtStrategy,
+    MediaDtoProvider,
     UserDtoProvider,
     EventBridgeAdaptor,
     InMemoryAdaptor,
@@ -64,7 +67,7 @@ export const isTestEnvironment = () => {
     },
     AsyncContextCommandBus,
   ],
-  imports: [CqrsModule, UserModule, JwtModule.register({})],
+  imports: [CqrsModule, UserModule, MediaModule, JwtModule.register({})],
   exports: [
     'JWT_SECRET',
     AsyncLocalStorage,
@@ -72,6 +75,7 @@ export const isTestEnvironment = () => {
     'TokenVerifierInterface',
     LoggedInUserProvider,
     RequestIdProvider,
+    MediaDtoProvider,
     UserDtoProvider,
     PrismaService,
     Encoder,
