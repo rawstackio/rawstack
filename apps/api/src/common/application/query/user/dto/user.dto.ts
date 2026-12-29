@@ -1,8 +1,8 @@
-import { DtoInterface } from '../../dto/dto.interface';
-import DeserializationException from '../../../exception/deserialization.exception';
+import type { DtoInterface } from '~/common/application/query/dto/dto.interface';
+import { DtoValidator } from '~/common/application/query/dto/dto.validator';
 
 export class UserDto implements DtoInterface {
-  public static readonly version = 1;
+  public static readonly version = 4;
 
   constructor(
     public id: string,
@@ -11,6 +11,7 @@ export class UserDto implements DtoInterface {
     public createdAt: Date,
     public updatedAt: Date,
     public unverifiedEmail?: string,
+    public mediaId: string | null = null,
   ) {}
 
   getId(): string {
@@ -22,29 +23,17 @@ export class UserDto implements DtoInterface {
   }
 }
 
-export function objectToUserDto(obj: object): UserDto {
-  if (
-    'id' in obj &&
-    typeof obj.id === 'string' &&
-    'email' in obj &&
-    typeof obj.email === 'string' &&
-    (('unverifiedEmail' in obj && typeof obj.unverifiedEmail === 'string') || !('unverifiedEmail' in obj)) &&
-    'roles' in obj &&
-    Array.isArray(obj.roles) &&
-    'createdAt' in obj &&
-    typeof obj.createdAt === 'string' &&
-    'updatedAt' in obj &&
-    typeof obj.updatedAt === 'string'
-  ) {
-    return new UserDto(
-      obj.id,
-      obj.email,
-      obj.roles,
-      new Date(obj.createdAt),
-      new Date(obj.updatedAt),
-      'unverifiedEmail' in obj ? (obj.unverifiedEmail as string) : undefined,
-    );
-  }
+const validator = new DtoValidator(UserDto.name);
 
-  throw new DeserializationException(`the provided object cannot be converted to a UserDto`);
+export function objectToUserDto(obj: object): UserDto {
+  const user = validator.record(obj);
+  return new UserDto(
+    validator.string(user.id),
+    validator.string(user.email),
+    validator.stringArray(user.roles),
+    validator.date(user.createdAt),
+    validator.date(user.updatedAt),
+    validator.optionalString(user.unverifiedEmail),
+    validator.nullableString(user.mediaId ?? null),
+  );
 }

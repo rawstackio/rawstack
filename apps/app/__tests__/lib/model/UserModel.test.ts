@@ -1,5 +1,7 @@
 import UserModel from '../../../src/lib/model/UserModel';
 
+jest.mock('react-native-config', () => ({}));
+
 describe('UserModel', () => {
   describe('constructor', () => {
     it('sets all fields', () => {

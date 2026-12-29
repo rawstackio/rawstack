@@ -1,19 +1,15 @@
 import { createSessionApi } from './session-api';
-import { type UserDTO } from '../model/user-model';
+import UserModel from '../model/user-model';
 
-export async function getServerUser(): Promise<UserDTO | null> {
+export async function getServerUser(): Promise<UserModel | null> {
   const ctx = await createSessionApi({ writeSession: false });
   if (!ctx) return null;
 
   try {
     const { data } = await ctx.api.user.getCurrentUser();
-    const item = data.item;
-    return {
-      id: item.id,
-      email: item.email,
-      roles: item.roles ?? [],
-      unverifiedEmail: item.unverifiedEmail ?? undefined,
-    };
+    const user = UserModel.createFromApiUser(data.item, data.included);
+    // Client components can only receive plain objects, so spread the nested model too.
+    return { ...user, avatar: user.avatar && { ...user.avatar } };
   } catch {
     return null;
   }

@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Rawstack TS API
-  version: v0.1.0-beta.4
+  version: v0.1.0-beta.5
 servers:
   - url: http://localhost:3000
     description: Local Server
@@ -29,3 +29,10 @@ paths:
     $ref: './components/paths/user/users-current.yml'
   /user/users/{id}:
     $ref: './components/paths/user/users-id.yml'
+  # media domain
+  /media/file-access:
+    $ref: './components/paths/media/file-access.yml'
+  /media/media:
+    $ref: './components/paths/media/media.yml'
+  /media/media/{id}:
+    $ref: './components/paths/media/media-id.yml'

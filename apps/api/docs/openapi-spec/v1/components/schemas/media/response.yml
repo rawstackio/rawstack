@@ -1,0 +1,107 @@
+FileAccess:
+  type: object
+  required: [id, url, access, path, expiresIn, headers]
+  properties:
+    id:
+      type: string
+      format: uuid
+    url:
+      type: string
+      format: uri
+    access:
+      type: string
+      enum: [upload, download]
+    path:
+      type: string
+    expiresIn:
+      type: integer
+      nullable: true
+      description: Signed URL lifetime in seconds, or null when the URL is public.
+    headers:
+      type: object
+      description: Send these headers with the signed request.
+      additionalProperties:
+        type: string
+FileAccessResponse:
+  type: object
+  required: [item]
+  properties:
+    item:
+      $ref: '#/FileAccess'
+MediaAsset:
+  type: object
+  required: [id, path, createdAt, fileSize, mimeType, width, height]
+  properties:
+    id:
+      type: string
+      format: uuid
+    path:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+    fileSize:
+      type: integer
+    mimeType:
+      $ref: './request.yml#/MediaMimeType'
+    width:
+      type: integer
+      nullable: true
+    height:
+      type: integer
+      nullable: true
+MediaDto:
+  type: object
+  required: [id, userId, title, type, assets, createdAt, updatedAt]
+  properties:
+    id:
+      type: string
+      format: uuid
+    userId:
+      type: string
+      format: uuid
+    title:
+      type: string
+    type:
+      type: string
+      enum: [image, video, document, audio]
+    assets:
+      type: array
+      items:
+        $ref: '#/MediaAsset'
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+Media:
+  allOf:
+    - $ref: '#/MediaDto'
+    - type: object
+      properties:
+        ownerEmail:
+          type: string
+          format: email
+          nullable: true
+          description: The uploader’s email when an administrator requests the all-accounts scope.
+MediaResponse:
+  type: object
+  required: [item]
+  properties:
+    item:
+      $ref: '#/Media'
+MediaListResponse:
+  type: object
+  required: [items, meta]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Media'
+    meta:
+      type: object
+      required: [pagination]
+      properties:
+        pagination:
+          $ref: '../common/response.yml#/Pagination'

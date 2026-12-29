@@ -16,7 +16,7 @@ export function useCreateUser(options?: UseMutationWithCallbacksOptions<CreateUs
         email: data.email,
       });
 
-      return UserModel.createFromApiUser(response.data.item);
+      return UserModel.createFromApiUser(response.data.item, response.data.included);
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });

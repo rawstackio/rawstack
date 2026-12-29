@@ -108,6 +108,12 @@ export default class BaseRepositoryPrisma {
     // Step 1: persist the aggregate using the concrete repository's Prisma logic.
     await prismaUpsertHandler(model);
 
+    await this.publishAndSyncCache(model);
+
+    return model;
+  }
+
+  protected async publishAndSyncCache(model: DomainAbstractRoot): Promise<void> {
     // Step 2: drain and publish all domain events accumulated on the aggregate.
     const events = model.pullEvents();
     for (let i = 0; i < events.length; i++) {
@@ -128,7 +134,5 @@ export default class BaseRepositoryPrisma {
         await this.cache.set(dto);
       }
     }
-
-    return model;
   }
 }

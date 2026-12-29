@@ -107,7 +107,7 @@ export class UserDtoProvider {
    *
    * @param ids - Ordered list of user UUIDs to fetch. An empty array returns
    *   immediately with no I/O.
-   * @returns An array of {@link UserDto} objects in the same order as `ids`.
+   * @returns Active users in input order, omitting missing or deleted users.
    */
   async getByIds(ids: string[]): Promise<UserDto[]> {
     // Short-circuit to avoid a pointless cache/DB round-trip for empty input.
@@ -139,7 +139,7 @@ export class UserDtoProvider {
       }
     }
 
-    return dtos as UserDto[];
+    return dtos.filter((dto) => dto !== null);
   }
 
   /**
@@ -165,10 +165,11 @@ export class UserDtoProvider {
     role?: UserRoles,
     orderBy?: string,
     orderDirection?: string,
+    hasAvatar?: boolean,
   ): Promise<UserDto[]> {
     // Fetch only the IDs from the repository (cheap query), then hydrate via
     // getByIds which handles cache-aside for the actual DTO data.
-    const ids = await this.repository.listIds(page, perPage, q, role, orderBy, orderDirection);
+    const ids = await this.repository.listIds(page, perPage, q, role, orderBy, orderDirection, hasAvatar);
     return await this.getByIds(ids);
   }
 }

@@ -19,7 +19,7 @@ export function useGetUser({ userId }: UseGetUserParams) {
       return Api.user.getUser(userId);
     },
     select: (data) => {
-      return UserModel.createFromApiUser(data.data.item);
+      return UserModel.createFromApiUser(data.data.item, data.data.included);
     },
     enabled: !!userId,
   });

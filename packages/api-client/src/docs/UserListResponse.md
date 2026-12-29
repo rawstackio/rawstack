@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **items** | [**Array&lt;User&gt;**](User.md) |  | [default to undefined]
+**included** | [**UserIncluded**](UserIncluded.md) |  | [default to undefined]
 **meta** | [**UserListResponseMeta**](UserListResponseMeta.md) |  | [default to undefined]
 
 ## Example
@@ -15,6 +16,7 @@ import { UserListResponse } from './api';
 
 const instance: UserListResponse = {
     items,
+    included,
     meta,
 };
 ```

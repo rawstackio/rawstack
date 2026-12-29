@@ -9,9 +9,18 @@ export class ListUsersQuery {
     public readonly role?: UserRoles,
     public readonly orderBy?: 'createdAt' | 'updatedAt' | 'email',
     public readonly order?: 'ASC' | 'DESC',
+    public readonly hasAvatar?: boolean,
   ) {}
 
   static fromQuery(query: ListUsersQueryParamsDto): ListUsersQuery {
-    return new ListUsersQuery(query.page, query.perPage, query.q, query.role as UserRoles, query.orderBy, query.order);
+    return new ListUsersQuery(
+      query.page,
+      query.perPage,
+      query.q,
+      query.role as UserRoles,
+      query.orderBy,
+      query.order,
+      query.hasAvatar,
+    );
   }
 }

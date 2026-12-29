@@ -20,9 +20,12 @@ model User {
   deletedAt       DateTime?
   email           String    @unique
   unverifiedEmail String?
+  mediaId         String?
+  avatarMedia     Media?    @relation(fields: [mediaId], references: [id], onDelete: SetNull)
   hash            String
   roles           Roles[]   @default([])
 
+  @@index([mediaId])
   @@map("user_users")
 }
 
@@ -49,4 +52,44 @@ enum TokenType {
   LOGIN
   PASSWORD_RESET
   EMAIL_VERIFICATION
+}
+
+model Media {
+  internalId  Int          @id @default(autoincrement())
+  id          String       @unique
+  userId      String
+  title       String
+  type        MediaType
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
+  assets      MediaAsset[]
+  avatarUsers User[]
+
+  @@index([userId, deletedAt, createdAt, id])
+  @@map("media_media")
+}
+
+model MediaAsset {
+  internalId Int       @id @default(autoincrement())
+  id         String    @unique
+  mediaId    Int
+  path       String    @unique
+  fileSize   Int
+  mimeType   String
+  width      Int?
+  height     Int?
+  createdAt  DateTime  @default(now())
+  deletedAt  DateTime?
+  media      Media     @relation(fields: [mediaId], references: [internalId], onDelete: Cascade)
+
+  @@index([mediaId])
+  @@map("media_assets")
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  AUDIO
 }

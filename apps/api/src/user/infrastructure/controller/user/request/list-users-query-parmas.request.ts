@@ -7,6 +7,10 @@ export const ListUsersQueryParamsSchema = z.object({
   role: z.enum(['ADMIN', 'VERIFIED_USER']).optional(),
   orderBy: z.enum(['createdAt', 'updatedAt', 'email']).optional().default('updatedAt'),
   order: z.enum(['DESC', 'ASC']).optional().default('DESC'),
+  hasAvatar: z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .optional(),
 });
 
 export type ListUsersQueryParamsDto = z.infer<typeof ListUsersQueryParamsSchema>;

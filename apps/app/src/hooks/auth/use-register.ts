@@ -17,7 +17,7 @@ export function useRegister(options?: UseMutationWithCallbacksOptions<RegisterPa
       password: data.password,
     });
 
-    const user = UserModel.createFromApiUser(response.data.item);
+    const user = UserModel.createFromApiUser(response.data.item, response.data.included);
     await login({ email: data.email, password: data.password }, user);
 
     return user;

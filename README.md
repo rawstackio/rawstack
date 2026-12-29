@@ -179,15 +179,19 @@ npm install
 ### Deploy
 
 ```bash
-npx cdk deploy          # Deploy all stacks
-npx cdk deploy CoreStack   # Deploy a single stack
+npm run cdk -- deploy core   # API and its supporting infrastructure
+npm run cdk -- deploy --all  # Core, Web and Admin
 ```
+
+Media is optional. To enable file uploads and profile photos, follow the
+[Media stack setup](infrastructure/aws/README.md#media-stack-media).
 
 ### Stacks
 
 | Stack          | Description                                              |
 |----------------|----------------------------------------------------------|
 | `CoreStack`    | ECS (API), RDS (PostgreSQL), ElastiCache (Redis), ALB   |
+| `MediaStack`   | Optional S3 storage, CloudFront and image processing     |
 | `WebStack`     | ECS (Next.js), CloudFront                                |
 | `AdminStack`   | S3 + CloudFront for the static admin build               |
 | `DomainStack`  | Route 53 records + ACM certificates (optional)           |

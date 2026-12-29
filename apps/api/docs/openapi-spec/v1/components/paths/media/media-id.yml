@@ -1,0 +1,70 @@
+parameters:
+  - in: path
+    name: id
+    required: true
+    schema:
+      type: string
+      format: uuid
+get:
+  summary: Gets media owned by the current user
+  security:
+    - BearerToken: []
+  tags: [media]
+  operationId: getMedia
+  responses:
+    '200':
+      description: Media record
+      content:
+        application/json:
+          schema:
+            $ref: '../../schemas/media/response.yml#/MediaResponse'
+    '404':
+      description: Media is missing or belongs to another user
+    '503':
+      description: Media storage is unconfigured
+patch:
+  summary: Updates the title of media owned by the current user
+  security:
+    - BearerToken: []
+  tags: [media]
+  operationId: updateMedia
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../schemas/media/request.yml#/UpdateMediaRequest'
+  responses:
+    '200':
+      description: Updated media record
+      content:
+        application/json:
+          schema:
+            $ref: '../../schemas/media/response.yml#/MediaResponse'
+    '404':
+      description: Media is missing or belongs to another user
+    '503':
+      description: Media storage is unconfigured
+delete:
+  summary: Soft-deletes media or a selected asset
+  description: Owners can soft-delete their media. Administrators can soft-delete across accounts and can target one asset by ID. The original stays in storage and public URLs remain accessible.
+  security:
+    - BearerToken: []
+  tags: [media]
+  operationId: deleteMedia
+  parameters:
+    - in: query
+      name: assetId
+      description: Optional file ID to delete from this media. Requires administrator access.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '204':
+      description: Media or asset marked as deleted.
+    '403':
+      description: This operation requires administrator access
+    '404':
+      description: Media is missing or belongs to another user
+    '503':
+      description: Media storage is unconfigured

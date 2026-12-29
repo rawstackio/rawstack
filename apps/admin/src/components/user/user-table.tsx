@@ -4,13 +4,13 @@ import {
   IconChevronsLeft,
   IconChevronsRight,
   IconPencil,
-  IconUserCircle,
   IconArrowUp,
   IconArrowDown,
   IconFilter,
 } from '@tabler/icons-react';
 import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { Label } from '@/components/ui/label.tsx';
@@ -75,16 +75,21 @@ const UserTable = ({
   const columns: ColumnDef<UserModel>[] = [
     {
       header: ' ',
-      cell: () => (
-        <div>
-          <IconUserCircle />
-        </div>
+      cell: ({ row }) => (
+        <Avatar className="size-8">
+          {row.original.avatarUrl && <AvatarImage className="object-cover" src={row.original.avatarUrl} alt="" />}
+          <AvatarFallback className="text-xs">{row.original.email.slice(0, 2).toUpperCase()}</AvatarFallback>
+        </Avatar>
       ),
     },
     {
       accessorKey: 'email',
       header: 'Email',
-      cell: ({ cell }) => <div className="w-32">{cell.getValue<string>()}</div>,
+      cell: ({ cell }) => (
+        <div className="max-w-56 truncate" title={cell.getValue<string>()}>
+          {cell.getValue<string>()}
+        </div>
+      ),
       enableSorting: true,
     },
     {
@@ -124,7 +129,11 @@ const UserTable = ({
     {
       accessorKey: 'unverifiedEmail',
       header: 'Unverified Email',
-      cell: ({ cell }) => <div className="w-32">{cell.getValue<string>()}</div>,
+      cell: ({ cell }) => (
+        <div className="max-w-56 truncate" title={cell.getValue<string>()}>
+          {cell.getValue<string>()}
+        </div>
+      ),
     },
     {
       id: 'actions',
@@ -133,11 +142,7 @@ const UserTable = ({
       cell: ({ cell }) => {
         return (
           <div className="text-right">
-            <Button
-              onClick={() => addUser(cell.getValue<string>())}
-              variant="ghost"
-              size="sm"
-            >
+            <Button onClick={() => addUser(cell.getValue<string>())} variant="ghost" size="sm">
               <IconPencil size={16} />
               Edit
             </Button>

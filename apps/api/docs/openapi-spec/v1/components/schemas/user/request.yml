@@ -23,3 +23,8 @@ UpdateUserRequest:
       items:
         type: string
         enum: [ADMIN, VERIFIED_USER]
+    mediaId:
+      type: string
+      format: uuid
+      nullable: true
+      description: ID of an uploaded image owned by this user. Set to null to clear the avatar.

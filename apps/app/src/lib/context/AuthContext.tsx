@@ -161,7 +161,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const response = await Api.user.getCurrentUser();
 
-      return UserModel.createFromApiUser(response.data.item);
+      return UserModel.createFromApiUser(response.data.item, response.data.included);
     } catch (error) {
       throw new AuthenticationError('Could not fetch user', 'USER_NOT_FOUND');
     }

@@ -8,11 +8,12 @@ export class UpdateUserCommand extends BaseCommand {
     public readonly email?: string,
     public readonly password?: string,
     public readonly roles?: UserRoles[],
+    public readonly mediaId?: string | null,
   ) {
     super();
   }
 
   static fromRequest(id: string, dto: UpdateUserRequest): UpdateUserCommand {
-    return new UpdateUserCommand(id, dto.email?.toLowerCase(), dto.password, dto.roles);
+    return new UpdateUserCommand(id, dto.email?.toLowerCase(), dto.password, dto.roles, dto.mediaId);
   }
 }

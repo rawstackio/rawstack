@@ -104,3 +104,13 @@ export default tseslint.config({
   },
 })
 ```
+
+## Media
+
+Open **Media** in the sidebar to browse registered uploads by user. The
+**Uploads** view shows thumbnails and links to processed images and other files
+when `VITE_MEDIA_URL` is configured. **Profile photos** shows the current avatar saved
+by each user. Both views are restricted to administrators.
+
+To remove a registered upload, choose **Delete** next to the file in
+**Uploads**, then confirm. The original stays in storage, and existing public links remain usable.

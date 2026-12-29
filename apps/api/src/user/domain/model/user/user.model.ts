@@ -16,6 +16,7 @@ import { Id } from '~/common/domain/model/value-object/id';
 
 export class UserModel extends DomainAbstractRoot {
   protected _password?: string;
+  private _avatarMediaChanged = false;
 
   constructor(
     protected readonly _internalId: number,
@@ -26,6 +27,7 @@ export class UserModel extends DomainAbstractRoot {
     protected _updatedAt: Dayjs = dayjs(),
     protected _unverifiedEmail: Email | null = null,
     protected _deletedAt?: Dayjs,
+    protected _mediaId: Id | null = null,
   ) {
     super();
   }
@@ -60,6 +62,20 @@ export class UserModel extends DomainAbstractRoot {
 
   public get deletedAt(): Dayjs | undefined {
     return this._deletedAt;
+  }
+
+  public get mediaId(): Id | null {
+    return this._mediaId;
+  }
+
+  public get avatarMediaChanged(): boolean {
+    return this._avatarMediaChanged;
+  }
+
+  updateAvatarMedia(updatedAt: Dayjs, mediaId: Id | null): void {
+    this._mediaId = mediaId;
+    this._updatedAt = updatedAt;
+    this._avatarMediaChanged = true;
   }
 
   public get password(): string | undefined {
@@ -146,7 +162,13 @@ export class UserModel extends DomainAbstractRoot {
       this._createdAt.toDate(),
       this._updatedAt.toDate(),
       this._unverifiedEmail ? this._unverifiedEmail.toString() : undefined,
+      this._mediaId?.toString() ?? null,
     );
+  }
+
+  restoreAvatar(mediaId: Id | null): void {
+    this._mediaId = mediaId;
+    this._avatarMediaChanged = false;
   }
 
   getDto(): DtoInterface {

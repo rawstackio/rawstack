@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ComponentProps } from 'react';
-import { type UserDTO } from '@/lib/model/user-model';
+import type UserModel from '@/lib/model/user-model';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { useUpdateAccount } from '@/hooks/user/use-update-account';
 import { useDeleteAccount } from '@/hooks/user/use-delete-account';
 import { toast } from 'sonner';
+import { AvatarSetting } from '@/components/forms/avatar-setting';
 import { UnverifiedEmailBanner } from '@/components/unverified-email-banner';
 import { useAuth } from '@/lib/context/auth-context';
 import {
@@ -28,7 +29,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 type Props = {
-  user: UserDTO;
+  user: UserModel;
 } & ComponentProps<'div'>;
 
 const schema = z
@@ -124,6 +125,7 @@ export const AccountForm = ({ className, user, ...props }: Props) => {
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
       <UnverifiedEmailBanner user={user} />
+      <AvatarSetting key={user.id} userId={user.id} mediaId={user.mediaId} avatar={user.avatar} email={user.email} />
       <div className={'border-0 bg-transparent'}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-6">
